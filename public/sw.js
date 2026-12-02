@@ -1,8 +1,8 @@
 // Service worker: permite abrir la app sin internet.
 // Al instalarse descarga index.html y todos los archivos que este referencia (JS, CSS, íconos).
 // Para publicar una versión nueva basta con cambiar VERSION.
-const VERSION = 'capex-v0.3.1'
-const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/apple-touch-icon.png']
+const VERSION = 'capex-v0.3.2'
+const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/apple-touch-icon.png', '/logo-mark.png', '/logo-full.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

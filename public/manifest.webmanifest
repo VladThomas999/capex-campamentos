@@ -1,5 +1,5 @@
 {
-  "name": "Levantamiento CAPEX Campamentos",
+  "name": "Recolección de datos – CAPEX Campamentos",
   "short_name": "CAPEX Campos",
   "description": "Formulario offline para levantar la infraestructura de campamentos (plan CAPEX).",
   "lang": "es",
@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3f1ec",
-  "theme_color": "#0b4f5c",
+  "background_color": "#ffffff",
+  "theme_color": "#0f4470",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

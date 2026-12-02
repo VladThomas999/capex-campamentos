@@ -185,7 +185,7 @@ export default function App() {
   return (
     <>
       <header>
-        {v.v !== 'inicio' && <button className="hb" aria-label="Volver" onClick={back}>←</button>}
+        {v.v !== 'inicio' ? <button className="hb" aria-label="Volver" onClick={back}>←</button> : <span className="brand"><img src="/logo-mark.png" alt="Logo Recolección de datos" /></span>}
         <h1>Levantamiento CAPEX<small>{sub}</small></h1>
         {v.v !== 'exportar' && <button className="hb" onClick={() => { cleanup(); go({ v: 'exportar' }) }}>Exportar</button>}
       </header>

@@ -7,6 +7,10 @@ export default function Home({ D, mutate, go, onAddCamp, installEvt, setInstallE
   const cs = D.order.filter((c) => D.camps[c] && (D.all || D.camps[c].B === D.enc))
   return (
     <>
+      <div className="hero">
+        <img src="/logo-full.png" alt="Recolección de datos" />
+        <p>Levantamiento de infraestructura de campamentos · Plan CAPEX</p>
+      </div>
       <h2>Campamentos a levantar</h2>
       <p className="m">Los datos y las fotos se guardan en este equipo y funcionan sin internet. Exporta al terminar cada visita.</p>
       <InstallHint installEvt={installEvt} setInstallEvt={setInstallEvt} compact />

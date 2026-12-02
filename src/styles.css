@@ -1,16 +1,18 @@
-/* Ficha técnica de campo: teal marino de camaronera, arena y naranja de seguridad.
+/* Ficha técnica de campo con la identidad del logo: azul marino y celeste.
    Una columna, botones grandes (mín. 44 px), legible al sol. Fuente del sistema (funciona sin internet). */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f3f1ec, #0f1a1d);
-  --card: light-dark(#fff, #16252a);
-  --ink: light-dark(#14262b, #e6eef0);
-  --mut: light-dark(#5b6c70, #93a6aa);
-  --line: light-dark(#dcd8ce, #27393f);
-  --pri: #0b4f5c;
-  --pri2: light-dark(#0b4f5c, #3aa3b5);
-  --acc: #ff7a00;
-  --calc: light-dark(#eceae4, #1d2e33);
+  /* Paleta del logo "Recolección de datos": azul marino #0F4470 y celeste #2CA8DC */
+  --bg: light-dark(#f3f7fb, #0a1621);
+  --card: light-dark(#fff, #112230);
+  --ink: light-dark(#0d2438, #e4eef6);
+  --mut: light-dark(#5a6d7e, #93a9bb);
+  --line: light-dark(#d6e3ee, #22384a);
+  --pri: #0f4470;
+  --pri2: light-dark(#0f4470, #5cc3ee);
+  --acc: #2ca8dc;
+  --acc-ink: #062a47;
+  --calc: light-dark(#e9f2f9, #19303f);
   --red: #c62828;
   --amb: #c98200;
   --grn: #2e7d32;
@@ -19,7 +21,7 @@
 html { -webkit-text-size-adjust: 100% }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; overflow-x: clip; -webkit-tap-highlight-color: transparent }
 .loading { padding: 40px; text-align: center; color: var(--mut) }
-header { position: sticky; top: 0; z-index: 5; background: var(--pri); color: #fff; padding: calc(10px + env(safe-area-inset-top)) max(4vw, 14px) 10px; display: flex; align-items: center; gap: 10px }
+header { position: sticky; top: 0; z-index: 5; background: linear-gradient(90deg, var(--pri), #15558a); border-bottom: 3px solid var(--acc); color: #fff; padding: calc(10px + env(safe-area-inset-top)) max(4vw, 14px) 10px; display: flex; align-items: center; gap: 10px }
 header h1 { font-size: 18px; margin: 0; line-height: 1.15; flex: 1 }
 header small { display: block; font-weight: 400; opacity: .82; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .hb { background: rgba(255, 255, 255, .15); color: #fff; border: 0; border-radius: 10px; min-height: 44px; min-width: 44px; font: 600 15px system-ui; padding: 0 12px; cursor: pointer }
@@ -46,7 +48,7 @@ h3 { font-size: 17px; margin: 22px 0 8px; color: var(--pri2) }
 .rec small { color: var(--mut); display: block }
 .btn { border: 0; border-radius: 12px; min-height: 48px; padding: 0 18px; font: 700 16px system-ui; background: var(--pri); color: #fff; cursor: pointer }
 .btn:disabled { opacity: .55 }
-.btn.acc { background: var(--acc); color: #1b1000 }
+.btn.acc { background: var(--acc); color: var(--acc-ink) }
 .btn.ghost { background: transparent; color: var(--pri2); border: 1.5px solid var(--pri2) }
 .btn.del { background: transparent; color: var(--red); border: 1.5px solid var(--red) }
 .btn.sm { min-height: 42px; padding: 0 14px; font-size: 15px }
@@ -73,7 +75,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px s
 .kpi { background: var(--calc); border-radius: 10px; padding: 8px 10px; font-size: 14px }
 .kpi b { display: block; font-size: 20px }
 .kpi.bad b { color: var(--red) } .kpi.ok b { color: var(--grn) }
-.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #14262b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 15px; z-index: 20; max-width: 90vw; box-shadow: 0 6px 20px rgba(0, 0, 0, .25) }
+.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #0d2438; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 15px; z-index: 20; max-width: 90vw; box-shadow: 0 6px 20px rgba(0, 0, 0, .25) }
 .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); display: grid; place-items: center; z-index: 10; padding: 16px }
 .modal > .card { max-width: 460px; width: 100%; max-height: 88vh; overflow: auto }
 .pt { font-size: 18px; display: block }
@@ -89,3 +91,11 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px s
 .note.ok { border-color: var(--grn) }
 .install { border-color: var(--acc) }
 .ver { text-align: center; font-size: 13px; color: var(--mut) }
+.brand { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #fff; display: grid; place-items: center; padding: 4px }
+.brand img { width: 100%; height: 100%; object-fit: contain }
+.hero { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; margin: 4px 0 12px }
+.hero img { width: min(300px, 58%); height: auto; display: block }
+.hero p { margin: 0; font-size: 14px; color: #5a6d7e }
+.ring i { color: var(--ink) }
+.seg button[aria-pressed='true'] { box-shadow: inset 0 -3px 0 var(--acc) }
+.seg button[aria-pressed='true'][data-v='No'] { box-shadow: none }
