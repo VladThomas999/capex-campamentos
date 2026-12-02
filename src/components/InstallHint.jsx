@@ -21,7 +21,7 @@ export default function InstallHint({ installEvt, setInstallEvt, compact }) {
       ) : isIOS() ? (
         <p className="m">En Safari toca <b>Compartir</b> (cuadro con flecha hacia arriba) y luego <b>Añadir a pantalla de inicio</b>. Ábrela siempre desde ese ícono: así iOS no borra los datos.</p>
       ) : (
-        <p className="m">En el menú del navegador (⋮) elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.</p>
+        <p className="m">En el menú del navegador (los tres puntos) elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.</p>
       )}
       {compact && <button className="lnk" onClick={hide}>Ocultar este aviso</button>}
     </div>
