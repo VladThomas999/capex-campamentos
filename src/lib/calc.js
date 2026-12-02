@@ -1,0 +1,159 @@
+// Réplica de las fórmulas del Excel CAPEX_nov_2026 (columnas grises y hoja Resumen).
+import { P, SH, SHK, costCol } from './schema.js'
+
+// Acepta coma o punto decimal (teclado del celular en español)
+export const num = (v) => {
+  if (v === '' || v == null) return null
+  const x = typeof v === 'number' ? v : Number(String(v).trim().replace(',', '.'))
+  return isNaN(x) ? null : x
+}
+export const N0 = (v) => num(v) || 0
+const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100)
+const sn = (b) => (b ? 'Sí' : 'No')
+const area = (a, b) => (num(a) != null && num(b) != null ? r2(num(a) * num(b)) : '')
+
+export function calc(k, r, camps) {
+  const o = {}
+  const dg = (camps && camps[r.B]) || {}
+  switch (k) {
+    case 'DG': {
+      if (!r.A) return o
+      o.L = N0(r.J) + N0(r.K)
+      o.O = N0(r.J) + N0(r.M)
+      o.P = N0(r.K) + N0(r.N)
+      o.Q = o.O + o.P
+      o.V = o.Q === 0 ? '' : sn(o.Q >= P.umbralCom && N0(r.I) > 2)
+      return o
+    }
+    case 'DOR': {
+      o.I = area(r.F, r.G)
+      o.L = N0(r.J) + 2 * N0(r.K)
+      o.N = o.I === '' ? '' : Math.floor(o.I / P.m2Cama)
+      o.O = o.N === '' || num(r.M) == null ? '' : Math.max(0, num(r.M) - o.N)
+      o.P = num(r.H) == null ? '' : sn(num(r.H) >= P.altDorm)
+      o.AB = N0(o.O) > 0 || o.P === 'No' || r.Q === 'Sí' || r.R === 'No' || r.D === 'Mixto' || r.U === 'No' || r.V === 'No' ? 'No cumple' : 'Cumple'
+      return o
+    }
+    case 'COC': {
+      o.E = area(r.C, r.D)
+      o.R = area(r.P, r.Q)
+      const T = N0(dg.R)
+      o.T = T
+      o.U = num(r.S) == null || T === 0 ? '' : Math.max(0, T - num(r.S))
+      o.V = T === 0 ? '' : r2(T * P.m2Com)
+      o.W = o.R === '' || o.V === '' ? '' : sn(o.R >= o.V)
+      return o
+    }
+    case 'BOD': {
+      o.H = area(r.E, r.F)
+      const chem = ['Químicos', 'Peróxido de hidrógeno', 'Combustible y lubricantes'].includes(r.C)
+      const KY = ['K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y']
+      o.AC = r.Z === 'Sí' || (chem && ['V', 'W', 'X', 'Y'].some((c) => r[c] === 'No'))
+        ? 'Crítico'
+        : KY.some((c) => r[c] === 'No') || r.AA === 'Malo' || r.AB === 'Malo' ? 'Con observaciones' : 'Sin observaciones'
+      return o
+    }
+    case 'TAL': {
+      o.H = area(r.E, r.F)
+      const I = num(r.I)
+      o.J = o.H === '' || !I ? '' : r2(o.H / I)
+      o.K = o.J === '' ? '' : sn(o.J >= P.m2Trab)
+      o.L = num(r.G) == null ? '' : sn(num(r.G) >= P.altLocal)
+      return o
+    }
+    case 'SSH': {
+      o.T = num(r.S) == null ? '' : sn(num(r.S) <= P.distSSHH)
+      return o
+    }
+    case 'AGU': {
+      o.I = r2(N0(r.F) + N0(r.H))
+      o.R = N0(dg.J) + N0(dg.K)
+      o.S = N0(dg.M) + N0(dg.N)
+      o.T = r2((o.R * P.ltsP + o.S * P.ltsD) / 1000)
+      o.U = o.T ? r2(o.I / o.T) : ''
+      o.V = o.R + o.S > 0 ? Math.ceil((o.R + o.S) / P.trabLlave) : ''
+      o.W = num(r.Q) == null || o.V === '' ? '' : sn(num(r.Q) >= o.V)
+      return o
+    }
+    case 'ANE': {
+      o.T = r.O === 'Sí' || r.K === 'Sí' || r.L === 'Sí' || r.C === 'Descarga directa' || r.C === 'Letrina / pozo ciego'
+        ? 'Crítico'
+        : r.S === 'Malo' || r.Q === 'No' || r.P === 'No' || r.J === 'No' ? 'Con observaciones' : 'Sin observaciones'
+      return o
+    }
+    default:
+      return o
+  }
+}
+
+// Etiqueta de color para la tarjeta de cada ficha: [clase, texto]
+export function status(k, r, camps) {
+  const s = SHK[k]
+  const v = calc(k, r, camps)[s.st] ?? r[s.st]
+  if (v === 'Crítico' || v === 'No cumple') return ['t-r', v]
+  if (v === 'Con observaciones' || v === 'Malo' || v === 'No') return ['t-a', v === 'No' ? 'No suficiente' : v]
+  if (v === 'Cumple' || v === 'Sin observaciones' || v === 'Bueno' || v === 'Sí') return ['t-g', v === 'Sí' ? 'Suficiente' : v]
+  return ['', '']
+}
+
+// Tabla Art. 40 (servicios higiénicos por sexo)
+const TL = [1, 11, 21, 31, 41, 51, 61, 71, 81, 91]
+const TI = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6]
+const TV = [1, 2, 2, 3, 3, 3, 3, 5, 5, 6]
+const TD = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+function req(n, t, extra) {
+  if (n <= 0) return 0
+  if (n <= 100) {
+    let i = 0
+    while (i < 9 && n >= TL[i + 1]) i++
+    return t[i]
+  }
+  return t[9] + Math.ceil((n - 100) / extra)
+}
+
+// Equivalente a una fila de la hoja Resumen
+export function resumen(c, D) {
+  const dg = D.camps[c] || {}
+  const cd = calc('DG', dg, D.camps)
+  const R = (k) => D.recs[k].filter((r) => r.B === c)
+  const o = {}
+  o.av = SH.filter((s) => R(s.k).length).length
+  const dor = R('DOR')
+  o.hasDor = dor.length > 0
+  o.def = dor.reduce((a, r) => a + N0(calc('DOR', r, D.camps).O), 0)
+  o.dorNo = dor.filter((r) => calc('DOR', r, D.camps).AB === 'No cumple').length
+  const ss = R('SSH')
+  o.hasSsh = ss.length > 0
+  const sum = (u, f) => ss.filter((r) => r.C === u).reduce((a, r) => a + N0(r[f]), 0)
+  let falt = 0
+  ;[['Hombres', N0(cd.O)], ['Mujeres', N0(cd.P)]].forEach(([u, n]) => {
+    const ri = req(n, TI, 15), rl = req(n, TV, 15), rd = req(n, TD, 10)
+    const ei = sum(u, 'E') + (u === 'Hombres' ? Math.min(sum(u, 'G'), Math.floor(ri / 2)) : 0)
+    falt += Math.max(0, ri - ei) + Math.max(0, rl - sum(u, 'H')) + Math.max(0, rd - sum(u, 'I'))
+  })
+  o.ssh = falt
+  o.mix = ss.filter((r) => r.C === 'Mixto').length
+  const cm = R('COC').reduce((a, r) => a + N0(r.S), 0)
+  o.com = N0(dg.R) ? Math.max(0, N0(dg.R) - cm) : ''
+  const ag = R('AGU')[0]
+  o.aut = ag ? calc('AGU', ag, D.camps).U : ''
+  o.crit = R('BOD').filter((r) => calc('BOD', r, D.camps).AC === 'Crítico').length + R('ANE').filter((r) => calc('ANE', r, D.camps).T === 'Crítico').length
+  o.capex = SH.reduce((a, s) => a + R(s.k).reduce((b, r) => b + N0(r[costCol(s.k)]), 0), 0)
+  return o
+}
+
+// Texto corto para identificar una ficha en listas y en el selector de plantillas
+export function recLabel(k, r) {
+  const s = SHK[k]
+  const t = s.tl ? r[s.tl] : ''
+  const m = {
+    DOR: [r.D, r.F && r.G ? `${r.F}×${r.G} m` : ''],
+    BOD: [r.D, r.I],
+    TAL: [r.D],
+    SSH: [r.C, `${N0(r.E)} inod. · ${N0(r.I)} duchas`],
+    AGU: [r.D, r.F ? r.F + ' m³' : ''],
+    ANE: [r.D, r.F ? r.F + ' m³' : ''],
+    COC: [r.P && r.Q ? `Comedor ${r.P}×${r.Q} m` : '', r.S ? r.S + ' puestos' : '']
+  }[k] || []
+  return { t: t || '', m: m.filter(Boolean).join(' · ') }
+}
