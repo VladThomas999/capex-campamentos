@@ -1,6 +1,6 @@
 // Exportación a Excel (.xlsx) con la misma estructura que la plantilla CAPEX_nov_2026
 // (título fila 1, descripción fila 2, encabezados fila 3, datos desde la fila 4, mismas letras de columna).
-import { DG, SH } from './schema.js'
+import { DG, SH, withAdmin } from './schema.js'
 import { calc, num } from './calc.js'
 import { zip, unzip } from './zip.js'
 import { allPhotos, putPhoto } from './storage.js'
@@ -35,7 +35,7 @@ export function buildXlsx(D, scope) {
   const inS = (c) => scope === 'all' || D.camps[c]?.B === D.enc
   const ord = (c) => D.order.indexOf(c)
   const sheets = [
-    [DG, D.order.filter(inS).map((c) => D.camps[c]), 'DG'],
+    [DG, D.order.filter(inS).map((c) => withAdmin(c, D.camps[c])), 'DG'],
     ...SH.map((s) => [s, D.recs[s.k].filter((r) => inS(r.B)).sort((a, b) => ord(a.B) - ord(b.B) || (a._id < b._id ? -1 : 1)), s.k])
   ]
   const ns = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"'
@@ -104,6 +104,8 @@ export async function importPackage(D, file) {
     if (!N.camps[c]) { N.camps[c] = v; if (!N.order.includes(c)) N.order.push(c); return }
     if ((v._u || 0) > (N.camps[c]._u || 0)) N.camps[c] = { ...N.camps[c], ...v }
   })
+  // El administrador de la lista ADMIN siempre gana sobre el que traiga el paquete
+  Object.keys(N.camps).forEach((c) => { N.camps[c] = withAdmin(c, N.camps[c]) })
   Object.entries(I.recs || {}).forEach(([k, arr]) => {
     N.recs[k] = N.recs[k] || []
     arr.forEach((r) => {

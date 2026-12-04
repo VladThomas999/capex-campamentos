@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CAMPS, ADMIN, SH, SHK, fotCol } from './lib/schema.js'
+import { CAMPS, withAdmin, SH, SHK, fotCol } from './lib/schema.js'
 import { loadState, saveState, askPersist, delPhotosOf } from './lib/storage.js'
 import Home from './components/Home.jsx'
 import Camp from './components/Camp.jsx'
@@ -8,13 +8,8 @@ import ExportView from './components/ExportView.jsx'
 import Picker from './components/Picker.jsx'
 import { Confirm, Ask } from './components/Dialogs.jsx'
 
-// Administrador del campamento (columna D) según la lista ADMIN; solo si está vacío.
-// No cambia _u, para que un nombre escrito a mano gane al unir paquetes.
-const withAdmin = (n, c) => (ADMIN[n] && !String(c.D ?? '').trim() ? { ...c, D: ADMIN[n] } : c)
-
 function initial() {
-  // adm: 1 indica que el llenado automático del administrador ya se hizo en este dispositivo
-  const D = { v: 1, adm: 1, enc: 'Daniel', all: false, camps: {}, recs: {}, seq: {}, order: CAMPS.map((c) => c[0]) }
+  const D = { v: 1, enc: 'Daniel', all: false, camps: {}, recs: {}, seq: {}, order: CAMPS.map((c) => c[0]) }
   CAMPS.forEach(([n, e]) => { D.camps[n] = withAdmin(n, { A: n, B: e }) })
   SH.forEach((s) => { D.recs[s.k] = [] })
   return D
@@ -23,11 +18,9 @@ function normalize(D) {
   const base = initial()
   const N = { ...base, ...D, camps: { ...base.camps, ...(D.camps || {}) }, recs: { ...base.recs, ...(D.recs || {}) }, seq: D.seq || {} }
   N.order = [...new Set([...(D.order || []), ...base.order, ...Object.keys(N.camps)])]
-  // Datos guardados antes de esta versión: llenar una sola vez los administradores vacíos
-  if (!D.adm) {
-    Object.keys(N.camps).forEach((n) => { N.camps[n] = withAdmin(n, N.camps[n]) })
-    N.adm = 1
-  }
+  // Administrador del campamento: siempre el de la lista ADMIN (reemplaza lo guardado antes)
+  Object.keys(N.camps).forEach((n) => { N.camps[n] = withAdmin(n, N.camps[n]) })
+  delete N.adm
   return N
 }
 const isEmptyRec = (r) => Object.keys(r).every((c) => ['_id', '_u', 'A', 'B'].includes(c) || r[c] === '' || r[c] == null)

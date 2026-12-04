@@ -1,4 +1,4 @@
-import { DG, SHK, LS, BADV } from '../lib/schema.js'
+import { DG, SHK, LS, BADV, ADMIN } from '../lib/schema.js'
 import { calc } from '../lib/calc.js'
 import PhotoField from './PhotoField.jsx'
 
@@ -38,8 +38,10 @@ export default function FormView({ D, k, r, id, update, toast, onDone, onCopy, o
   const field = ([c, l, t]) => {
     const v = r[c] ?? ''
     const fid = 'f_' + c
-    if (t === 'id' || t === 'ro' || t === 'camp') {
-      return <div className="f" key={c}><span className="lbl">{l}</span><div className="calc">{t === 'id' ? r._id : v}</div></div>
+    // Administrador del campamento: fijo (solo lectura) si el campamento está en la lista ADMIN
+    const adm = k === 'DG' && c === 'D' && ADMIN[id]
+    if (t === 'id' || t === 'ro' || t === 'camp' || adm) {
+      return <div className="f" key={c}><span className="lbl">{l}</span><div className="calc">{t === 'id' ? r._id : adm || v}</div></div>
     }
     if (t === 'c') {
       const cv = o[c]
