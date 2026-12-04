@@ -145,7 +145,7 @@ export default function App() {
     const src = D.recs[k].find((x) => x._id === id)
     openNew(k, src.B, src, true)
   }
-  const delRecord = (k, id) => setDialog({ type: 'confirm', text: `¿Eliminar la ficha ${id} y sus fotos? No se puede deshacer.`, yes: 'Eliminar', onYes: async () => {
+  const delRecord = (k, id) => setDialog({ type: 'confirm', text: `¿Eliminar la ficha ${id}? No se puede deshacer.`, yes: 'Eliminar', onYes: async () => {
     setDialog(null)
     await delPhotosOf(id)
     mutate((n) => { n.recs[k] = n.recs[k].filter((x) => x._id !== id) })
@@ -182,7 +182,7 @@ export default function App() {
       : <p className="m">Esta ficha ya no existe.</p>
   } else if (v.v === 'exportar') {
     sub = 'Exportar y respaldar'
-    body = <ExportView D={D} setD={setD} toast={toast} saveOk={saveOk} installEvt={installEvt} setInstallEvt={setInstallEvt} />
+    body = <ExportView D={D} setD={setD} toast={toast} saveOk={saveOk} installEvt={installEvt} setInstallEvt={setInstallEvt} setDialog={setDialog} />
   }
 
   return (

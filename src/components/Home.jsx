@@ -11,7 +11,7 @@ export default function Home({ D, mutate, go, onAddCamp, installEvt, setInstallE
         <img src="/logo-full.png" alt="Recolección de datos" />
       </div>
       <h2>Campamentos a levantar</h2>
-      <p className="m">Los datos y las fotos se guardan en este equipo y funcionan sin internet. Exporta al terminar cada visita.</p>
+      <p className="m">Los datos se guardan en este equipo y funcionan sin internet. Exporta al terminar cada visita.</p>
       <InstallHint installEvt={installEvt} setInstallEvt={setInstallEvt} compact />
       <div className="chips">
         {ENC.map((e) => (

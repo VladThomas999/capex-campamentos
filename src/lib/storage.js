@@ -1,4 +1,5 @@
-// Almacenamiento local en el dispositivo (IndexedDB): datos del levantamiento y fotos.
+// Almacenamiento local en el dispositivo (IndexedDB): datos del levantamiento.
+// La app ya no toma fotos; el almacén "photos" se conserva solo para poder borrar las fotos guardadas por versiones anteriores.
 // Todo funciona sin internet. Nada se envía a ningún servidor.
 const DB_NAME = 'capex-campamentos'
 const DB_VER = 1
@@ -52,13 +53,12 @@ export async function saveState(D) {
   }
 }
 
-// ----- fotos -----
+// ----- fotos de versiones anteriores -----
 // Cada foto: { name: 'DOR-D001_GRANMAR_1', rec: 'DOR-D001', camp: 'GRANMAR', blob, ts }
-export const putPhoto = (p) => tx('photos', 'readwrite', (st) => req(st.put(p)))
-export const getPhoto = (name) => tx('photos', 'readonly', (st) => req(st.get(name)))
-export const delPhoto = (name) => tx('photos', 'readwrite', (st) => req(st.delete(name)))
-export const photosOf = (rec) => tx('photos', 'readonly', (st) => req(st.index('rec').getAll(rec)))
-export const allPhotos = () => tx('photos', 'readonly', (st) => req(st.getAll()))
+export const countPhotos = () => tx('photos', 'readonly', (st) => req(st.count()))
+export const clearPhotos = () => tx('photos', 'readwrite', (st) => req(st.clear()))
+const photosOf = (rec) => tx('photos', 'readonly', (st) => req(st.index('rec').getAll(rec)))
+const delPhoto = (name) => tx('photos', 'readwrite', (st) => req(st.delete(name)))
 export async function delPhotosOf(rec) {
   const ps = await photosOf(rec)
   await Promise.all(ps.map((p) => delPhoto(p.name)))

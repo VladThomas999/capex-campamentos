@@ -21,8 +21,8 @@ export default function Picker({ D, k, camp, excl, withBlank, onPick, onClose })
         <b className="pt">{withBlank ? `Nueva ficha de ${S.n}` : 'Copiar datos a esta ficha'}</b>
         <p className="m">
           {withBlank
-            ? 'Empieza en blanco o usa como plantilla una ficha que ya registraste. Se copian todos los datos excepto el código, el campamento y las fotos.'
-            : 'Se reemplazarán los datos de esta ficha (excepto código, campamento y fotos).'}
+            ? 'Empieza en blanco o usa como plantilla una ficha que ya registraste. Se copian todos los datos excepto el código y el campamento.'
+            : 'Se reemplazarán los datos de esta ficha (excepto código y campamento).'}
         </p>
         {list.length >= 6 && <input placeholder="Buscar por campamento, código o nombre" value={q} onChange={(e) => setQ(e.target.value)} />}
         {withBlank && <button className="pi blank" onClick={() => onPick(null)}>+ Ficha en blanco</button>}

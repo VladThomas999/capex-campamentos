@@ -21,28 +21,6 @@ export async function deliver(name, bytes, type) {
   return 'downloaded'
 }
 
-// Reduce la foto (máx. 1600 px por lado, JPEG 80 %) para que ocupe poco espacio en el teléfono.
-export async function compressImage(file, max = 1600, q = 0.8) {
-  let bmp
-  try {
-    bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
-  } catch {
-    bmp = await new Promise((res, rej) => {
-      const img = new Image()
-      img.onload = () => res(img)
-      img.onerror = rej
-      img.src = URL.createObjectURL(file)
-    })
-  }
-  const w = bmp.width, h = bmp.height
-  const s = Math.min(1, max / Math.max(w, h))
-  const cv = document.createElement('canvas')
-  cv.width = Math.round(w * s)
-  cv.height = Math.round(h * s)
-  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height)
-  return await new Promise((res) => cv.toBlob((b) => res(b || file), 'image/jpeg', q))
-}
-
 export const today = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

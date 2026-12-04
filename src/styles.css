@@ -67,7 +67,6 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px s
 .calc.no { color: var(--red) } .calc.si { color: var(--grn) }
 .inl { display: flex; gap: 8px } .inl > * { flex: 1 }
 .inl input { flex: 1 } .inl .btn.sm { flex: none }
-.photos .inl .btn.sm { flex: 1 }
 .gpsinfo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 6px; font-size: 16px }
 .gpsinfo .warn { color: var(--red); font-weight: 700 }
 .gpsinfo a { color: var(--pri2); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center }
@@ -85,11 +84,6 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px s
 .pi { display: block; width: 100%; text-align: left; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0; font: 15px system-ui; cursor: pointer }
 .pi b { font-size: 16px } .pi small { display: block; color: var(--mut) }
 .pi.blank { border-style: dashed; font-weight: 700; color: var(--pri2) }
-.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin-top: 10px }
-.th { position: relative; padding: 0; border: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 1; background: var(--calc); cursor: pointer }
-.th img { width: 100%; height: 100%; object-fit: cover; display: block }
-.th span { position: absolute; right: 4px; bottom: 4px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 0 6px }
-.viewer img { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px; background: #000 }
 .note { font-size: 14px; color: var(--mut); border-left: 3px solid var(--acc); padding-left: 10px; margin: 10px 0 }
 .note.ok { border-color: var(--grn) }
 .install { border-color: var(--acc) }

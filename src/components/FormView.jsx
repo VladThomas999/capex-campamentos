@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { DG, SHK, LS, BADV, ADMIN } from '../lib/schema.js'
 import { calc } from '../lib/calc.js'
-import PhotoField from './PhotoField.jsx'
 
 const RED = ['No', 'No cumple', 'Crítico']
 const GREEN = ['Sí', 'Cumple', 'Sin observaciones']
@@ -78,9 +77,8 @@ export default function FormView({ D, k, r, id, update, toast, onDone, onCopy, o
         </div>
       )
     }
-    if (t === 'fot') {
-      return <div className="f" key={c}><span className="lbl">{l}</span><PhotoField k={k} r={r} col={c} set={set} toast={toast} setDialog={setDialog} /></div>
-    }
+    // Fotos: ya no se manejan en la app (se pegan a mano en el Excel exportado)
+    if (t === 'fot') return null
     let input
     if (t.startsWith('Lst')) {
       input = BADV[t]

@@ -13,6 +13,7 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 - Repositorio: **VladThomas999/capex-campamentos** (privado). Cada push a `main` lo publica Vercel automáticamente en 1–2 minutos.
 - Se basa en la plantilla Excel **CAPEX_nov_2026.xlsx**: mismas hojas, columnas (misma letra), listas desplegables y fórmulas.
 - Encargados: Christian, Daniel, Franklin, Hellen, Jean (41 campamentos en total, 12 de Daniel).
+- **La app ya no maneja fotos** (desde `capex-v0.3.7`): no toma, guarda ni exporta fotos. En el Excel exportado la columna de fotos de cada hoja se mantiene (mismo encabezado y letra) pero sale **vacía**, más ancha (~40) y con filas de datos altas (~120): cada encargado pega las fotos **manualmente** desde su PC. El paquete .zip solo lleva el Excel y `respaldo_datos.json`; al importar paquetes antiguos se ignora su carpeta `Fotos`. En Exportar hay un botón para borrar las fotos que quedaron guardadas de versiones anteriores.
 
 ## Tecnología
 - React 19 + Vite 7, sin otras dependencias. Sin backend: todo se guarda en el dispositivo (IndexedDB).
@@ -24,19 +25,20 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 |---|---|
 | `src/lib/schema.js` | Hojas, columnas, tipos de campo, listas (`LS`), campamentos (`CAMPS`), encargados (`ENC`), parámetros (`P`) |
 | `src/lib/calc.js` | Réplica de las fórmulas del Excel (columnas grises y hoja Resumen, tabla Art. 40) |
-| `src/lib/storage.js` | IndexedDB: estado y fotos |
+| `src/lib/storage.js` | IndexedDB: estado; contar/borrar fotos de versiones anteriores (almacén `photos`, se conserva) |
 | `src/lib/exporter.js` | Exportar Excel (.xlsx) y paquete .zip; importar y unir paquetes |
 | `src/lib/zip.js` | Crear/leer ZIP sin librerías |
-| `src/lib/files.js` | Compartir/descargar archivos, comprimir fotos (1600 px, JPEG 80 %) |
+| `src/lib/files.js` | Compartir/descargar archivos, formatos de fecha y tamaño |
 | `src/App.jsx` | Estado, navegación, crear/copiar/duplicar/eliminar fichas |
-| `src/components/` | Pantallas: Home, Camp, FormView, PhotoField, Picker, ExportView, InstallHint, Dialogs |
+| `src/components/` | Pantallas: Home, Camp, FormView, Picker, ExportView, InstallHint, Dialogs |
 | `src/styles.css` | Estilos |
 
 ## Reglas que no se deben romper
 - **Compatibilidad de datos:** los encargados ya tienen datos guardados en sus celulares. No cambies las letras de columna ni los nombres de las claves en `schema.js`, ni la estructura del estado (`camps`, `recs`, `seq`, `order`) o de IndexedDB, sin una migración.
 - **Excel exportado:** debe mantener la estructura de la plantilla (título fila 1, descripción fila 2, encabezados fila 3, datos desde fila 4, mismas letras de columna).
-- **IDs de ficha:** `PREFIJO-InicialNNN` (p. ej. `DOR-D001`). Son fijos y se usan para nombrar fotos (`DOR-D001_GRANMAR_1.jpg`).
-- **Plantillas:** al copiar una ficha se copian todos los campos excepto `_id`, campamento y fotos.
+- **IDs de ficha:** `PREFIJO-InicialNNN` (p. ej. `DOR-D001`). Son fijos; sirven para identificar qué fotos pegar en cada fila del Excel.
+- **Fotos:** no volver a agregar fotos en la app sin consultar. La columna de fotos (tipo `fot` en `schema.js`) no se muestra en el formulario y se exporta vacía.
+- **Plantillas:** al copiar una ficha se copian todos los campos excepto `_id`, campamento y la columna de fotos.
 - Interfaz pensada para celular, uso a una mano y al sol: botones de 44 px como mínimo, texto de 16 px o más.
 
 ## Identidad visual

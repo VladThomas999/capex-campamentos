@@ -3,7 +3,6 @@
 import { DG, SH, withAdmin } from './schema.js'
 import { calc, num } from './calc.js'
 import { zip, unzip } from './zip.js'
-import { allPhotos, putPhoto } from './storage.js'
 
 const XE = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
 function cell(ref, v, st) {
@@ -20,13 +19,16 @@ function sheetXml(S, rows, k, camps) {
   let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'
   cols.forEach(([c, , t]) => {
     const i = colIdx(c)
-    x += `<col min="${i}" max="${i}" width="${t === 'ta' || t === 'fot' ? 36 : c === 'A' || c === 'B' ? 18 : 15}" customWidth="1"/>`
+    x += `<col min="${i}" max="${i}" width="${t === 'fot' ? 40 : t === 'ta' ? 36 : c === 'A' || c === 'B' ? 18 : 15}" customWidth="1"/>`
   })
+  // Hojas con columna de fotos: filas de datos altas para pegar las fotos a mano en Excel
+  const tall = cols.some(([, , t]) => t === 'fot') ? ' ht="120" customHeight="1"' : ''
   x += `</cols><sheetData><row r="1">${cell('A1', S.n, '4')}</row><row r="2">${cell('A2', S.d)}</row><row r="3" ht="45" customHeight="1">${cols.map(([c, l, t]) => cell(c + '3', l, t === 'c' || t === 'id' ? '2' : '1')).join('')}</row>`
   rows.forEach((r, i) => {
     const R = i + 4
     const o = calc(k, r, camps)
-    x += `<row r="${R}">${cols.map(([c, , t]) => cell(c + R, t === 'id' ? r._id : t === 'c' ? o[c] : t === 'n' && num(r[c]) != null ? num(r[c]) : r[c])).join('')}</row>`
+    // La columna de fotos sale vacía: cada encargado pega las fotos desde su PC
+    x += `<row r="${R}"${tall}>${cols.map(([c, , t]) => cell(c + R, t === 'fot' ? '' : t === 'id' ? r._id : t === 'c' ? o[c] : t === 'n' && num(r[c]) != null ? num(r[c]) : r[c])).join('')}</row>`
   })
   return x + '</sheetData></worksheet>'
 }
@@ -50,53 +52,32 @@ export function buildXlsx(D, scope) {
   return zip(F)
 }
 
-const safe = (s) => String(s).replace(/[\\/:*?"<>|]+/g, '_').trim()
-
-// Fotos ordenadas por campamento: Fotos/GRANMAR/DOR-D001_GRANMAR_1.jpg
-async function photoFiles(D, scope) {
-  const inS = (c) => scope === 'all' || D.camps[c]?.B === D.enc
-  const ps = (await allPhotos()).filter((p) => inS(p.camp))
-  const out = []
-  for (const p of ps) out.push({ name: `Fotos/${safe(p.camp)}/${p.name}.jpg`, data: new Uint8Array(await p.blob.arrayBuffer()), p })
-  return out
-}
-
-// Paquete completo: Excel + carpeta de fotos + respaldo de datos (para importar en otro equipo)
+// Paquete completo: Excel + respaldo de datos (para importar en otro equipo). Ya no lleva fotos.
 export async function buildPackage(D, scope, fileBase) {
-  const fotos = await photoFiles(D, scope)
   const inS = (c) => scope === 'all' || D.camps[c]?.B === D.enc
   const sub = {
     app: 'capex-campamentos', v: 1, enc: D.enc, exportado: new Date().toISOString(), seq: D.seq, order: D.order,
     camps: Object.fromEntries(Object.entries(D.camps).filter(([c]) => inS(c))),
-    recs: Object.fromEntries(Object.entries(D.recs).map(([k, a]) => [k, a.filter((r) => inS(r.B))])),
-    photos: fotos.map(({ p }) => ({ name: p.name, rec: p.rec, camp: p.camp, ts: p.ts }))
+    recs: Object.fromEntries(Object.entries(D.recs).map(([k, a]) => [k, a.filter((r) => inS(r.B))]))
   }
   const files = [
     { name: `${fileBase}.xlsx`, data: buildXlsx(D, scope) },
-    { name: 'respaldo_datos.json', data: JSON.stringify(sub) },
-    ...fotos.map(({ name, data }) => ({ name, data }))
+    { name: 'respaldo_datos.json', data: JSON.stringify(sub) }
   ]
-  return { bytes: zip(files), nFotos: fotos.length }
+  return { bytes: zip(files) }
 }
 
 // Importa un paquete .zip (o un respaldo .json antiguo) y lo une con lo que hay en el equipo.
 // Regla: de cada ficha se conserva la versión modificada más recientemente.
+// Los paquetes antiguos pueden traer la carpeta Fotos: se ignora.
 export async function importPackage(D, file) {
   const buf = await file.arrayBuffer()
   let I
-  let photos = []
   if (file.name.toLowerCase().endsWith('.json')) I = JSON.parse(new TextDecoder().decode(buf))
   else {
-    const ents = unzip(buf)
-    const j = ents.find((e) => e.name === 'respaldo_datos.json')
+    const j = unzip(buf).find((e) => e.name === 'respaldo_datos.json')
     if (!j) throw new Error('El ZIP no contiene respaldo_datos.json')
     I = JSON.parse(new TextDecoder().decode(j.data))
-    const meta = Object.fromEntries((I.photos || []).map((p) => [p.name, p]))
-    photos = ents.filter((e) => e.name.startsWith('Fotos/') && e.name.endsWith('.jpg')).map((e) => {
-      const name = e.name.split('/').pop().replace(/\.jpg$/, '')
-      const m = meta[name] || {}
-      return { name, rec: m.rec || name.split('_')[0], camp: m.camp || e.name.split('/')[1], ts: m.ts || Date.now(), blob: new Blob([e.data], { type: 'image/jpeg' }) }
-    })
   }
   const N = structuredClone(D)
   let n = 0
@@ -114,6 +95,5 @@ export async function importPackage(D, file) {
     })
   })
   Object.entries(I.seq || {}).forEach(([k, v]) => { N.seq[k] = Math.max(N.seq[k] || 0, v) })
-  for (const p of photos) await putPhoto(p)
-  return { D: N, n, nFotos: photos.length }
+  return { D: N, n }
 }

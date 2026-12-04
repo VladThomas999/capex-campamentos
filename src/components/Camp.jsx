@@ -1,4 +1,4 @@
-import { SH, costCol, fotCol } from '../lib/schema.js'
+import { SH, costCol } from '../lib/schema.js'
 import { calc, resumen, status, recLabel, N0 } from '../lib/calc.js'
 
 function Kpi({ t, v, bad }) {
@@ -47,13 +47,12 @@ export default function Camp({ D, camp, go, addRecord }) {
             {rs.map((r) => {
               const [cl, tx] = status(s.k, r, D.camps)
               const l = recLabel(s.k, r)
-              const nf = String(r[fotCol(s.k)] || '').split(/[,;]\s*/).filter(Boolean).length
               const cost = N0(r[costCol(s.k)])
               return (
                 <div className="rec" key={r._id} onClick={() => go({ v: 'ficha', camp, k: s.k, id: r._id })}>
                   <div>
                     <b>{r._id}</b> {l.t}
-                    <small>{[l.m, nf ? `${nf} foto(s)` : '', cost ? 'USD ' + cost.toLocaleString('es-EC') : ''].filter(Boolean).join(' · ')}</small>
+                    <small>{[l.m, cost ? 'USD ' + cost.toLocaleString('es-EC') : ''].filter(Boolean).join(' · ')}</small>
                   </div>
                   {tx && <span className={'tag ' + cl}>{tx}</span>}
                 </div>
