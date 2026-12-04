@@ -172,7 +172,7 @@ export default function App() {
     body = <Camp D={D} camp={v.camp} go={go} addRecord={addRecord} />
   } else if (v.v === 'datos') {
     sub = v.camp + ' · Datos generales'
-    body = <FormView D={D} k="DG" r={D.camps[v.camp]} id={v.camp} update={updateRec} toast={toast} onDone={back} setDialog={setDialog} />
+    body = <FormView key={'DG-' + v.camp} D={D} k="DG" r={D.camps[v.camp]} id={v.camp} update={updateRec} toast={toast} onDone={back} setDialog={setDialog} />
   } else if (v.v === 'ficha') {
     const r = D.recs[v.k].find((x) => x._id === v.id)
     sub = v.camp + ' · ' + SHK[v.k].n

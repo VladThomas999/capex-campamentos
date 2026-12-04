@@ -68,6 +68,9 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px s
 .inl { display: flex; gap: 8px } .inl > * { flex: 1 }
 .inl input { flex: 1 } .inl .btn.sm { flex: none }
 .photos .inl .btn.sm { flex: 1 }
+.gpsinfo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 6px; font-size: 16px }
+.gpsinfo .warn { color: var(--red); font-weight: 700 }
+.gpsinfo a { color: var(--pri2); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center }
 .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 6px } .tools .btn { flex: 1 1 150px }
 .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--card); border-top: 1px solid var(--line); padding: 10px max(4vw, 12px) calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: center }
 .bar .btn { flex: 1; max-width: 360px }

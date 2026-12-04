@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { DG, SHK, LS, BADV, ADMIN } from '../lib/schema.js'
 import { calc } from '../lib/calc.js'
 import PhotoField from './PhotoField.jsx'
@@ -25,14 +26,39 @@ export default function FormView({ D, k, r, id, update, toast, onDone, onCopy, o
     if (col[0] === '#') { cur = { title: col[1], cols: [] }; sections.push(cur) } else cur.cols.push(col)
   })
 
+  // GPS: sin internet el celular tarda más en ubicarse, por eso se espera hasta 90 s.
+  // La precisión solo se muestra en pantalla (no se guarda ni va al Excel).
+  const [gpsBusy, setGpsBusy] = useState(false)
+  const [gpsMsg, setGpsMsg] = useState(null) // { t: texto, bad: true si es aviso }
   const gps = () => {
-    if (!navigator.geolocation) return toast('GPS no disponible en este equipo')
-    toast('Buscando ubicación…')
+    if (gpsBusy) return
+    if (!navigator.geolocation) return setGpsMsg({ t: 'GPS no disponible en este equipo. Escribe las coordenadas.', bad: true })
+    setGpsBusy(true)
+    setGpsMsg(null)
     navigator.geolocation.getCurrentPosition(
-      (p) => { set('G', p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6)); toast('Ubicación registrada') },
-      () => toast('No se pudo leer el GPS. Revisa el permiso de ubicación o escribe las coordenadas.'),
-      { enableHighAccuracy: true, timeout: 20000 }
+      (p) => {
+        setGpsBusy(false)
+        set('G', p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6))
+        const acc = Math.round(p.coords.accuracy)
+        setGpsMsg(acc > 50
+          ? { t: `Precisión: ±${acc} m. Precisión baja: sal a un lugar abierto y vuelve a intentar`, bad: true }
+          : { t: `Precisión: ±${acc} m`, bad: false })
+        toast('Ubicación registrada')
+      },
+      (e) => {
+        setGpsBusy(false)
+        const t = e.code === 1 ? 'Activa el permiso de ubicación para esta app en los ajustes del celular'
+          : e.code === 3 ? 'No se encontró señal GPS. Sal a un lugar abierto y vuelve a intentar'
+          : 'No se pudo leer el GPS. Revisa que la ubicación del celular esté encendida y vuelve a intentar, o escribe las coordenadas'
+        setGpsMsg({ t, bad: true })
+      },
+      { enableHighAccuracy: true, timeout: 90000, maximumAge: 0 }
     )
+  }
+  // Enlace a Google Maps solo si el campo tiene coordenadas válidas ("lat, lon")
+  const mapsUrl = (v) => {
+    const m = String(v).match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/)
+    return m ? `https://www.google.com/maps/search/?api=1&query=${m[1]},${m[2]}` : ''
   }
 
   const field = ([c, l, t]) => {
@@ -72,11 +98,20 @@ export default function FormView({ D, k, r, id, update, toast, onDone, onCopy, o
     } else if (t === 'ta') {
       input = <textarea id={fid} value={v} onChange={(e) => set(c, e.target.value)} />
     } else if (t === 'gps') {
+      const url = mapsUrl(v)
       input = (
-        <div className="inl">
-          <input id={fid} value={v} placeholder="-2.123456, -79.876543" onChange={(e) => set(c, e.target.value)} />
-          <button type="button" className="btn sm ghost" onClick={gps}>GPS</button>
-        </div>
+        <>
+          <div className="inl">
+            <input id={fid} value={v} placeholder="-2.123456, -79.876543" onChange={(e) => { set(c, e.target.value); setGpsMsg(null) }} />
+            <button type="button" className="btn sm ghost" onClick={gps} disabled={gpsBusy}>{gpsBusy ? 'Buscando señal GPS…' : 'GPS'}</button>
+          </div>
+          {(gpsMsg || url) && (
+            <div className="gpsinfo">
+              {gpsMsg && <span className={gpsMsg.bad ? 'warn' : ''}>{gpsMsg.t}</span>}
+              {url && <a href={url} target="_blank" rel="noopener noreferrer">Ver en Google Maps</a>}
+            </div>
+          )}
+        </>
       )
     } else {
       input = <input id={fid} value={v} onChange={(e) => set(c, e.target.value)} />
