@@ -1,0 +1,52 @@
+# Contexto del proyecto para Claude
+
+## Quién trabaja aquí
+- **Daniel Vargas**, Asistente SISO en Naturisa S.A. (Guayaquil, Ecuador). Profesional en Seguridad y Salud en el Trabajo, no es programador.
+- Responde **siempre en español**, con lenguaje claro, profesional y sin tecnicismos innecesarios. Si usas un término técnico, explícalo en una línea.
+- Forma de trabajo: **por etapas**. Primero explica el plan y espera su aprobación en cambios grandes; luego ejecuta. Propón mejoras cuando las veas.
+- Equipo: Windows **sin permisos de administrador**. Tiene VS Code y Git 2.56. **No tiene Node.js**, así que no se puede ejecutar `npm install`, `npm run dev` ni `npm run build` en su PC. No intentes instalar programas.
+
+## Qué es la app
+PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO levanten en campo, **sin internet**, la infraestructura de los campamentos de camaroneras (dormitorios, cocina y comedor, bodegas, talleres, baterías sanitarias, agua potable y aguas negras). Con eso Jefatura arma el plan CAPEX (inversiones) y verifica el cumplimiento del AM MDT-2024-196, Anexo 3, que desarrolla el DE 255.
+
+- Publicada en **https://capex-campamentos.vercel.app** (Vercel, plan Hobby gratis).
+- Repositorio: **VladThomas999/capex-campamentos** (privado). Cada push a `main` lo publica Vercel automáticamente en 1–2 minutos.
+- Se basa en la plantilla Excel **CAPEX_nov_2026.xlsx**: mismas hojas, columnas (misma letra), listas desplegables y fórmulas.
+- Encargados: Christian, Daniel, Franklin, Hellen, Jean (41 campamentos en total, 12 de Daniel).
+
+## Tecnología
+- React 19 + Vite 7, sin otras dependencias. Sin backend: todo se guarda en el dispositivo (IndexedDB).
+- `public/sw.js`: service worker propio para funcionar offline. **En cada cambio que se publique, sube el número de `VERSION`** (p. ej. `capex-v0.3.3` → `capex-v0.3.4`) para que los celulares descarguen la versión nueva.
+- `public/manifest.webmanifest`: nombre, colores e íconos de la app instalada.
+
+## Archivos clave
+| Archivo | Contenido |
+|---|---|
+| `src/lib/schema.js` | Hojas, columnas, tipos de campo, listas (`LS`), campamentos (`CAMPS`), encargados (`ENC`), parámetros (`P`) |
+| `src/lib/calc.js` | Réplica de las fórmulas del Excel (columnas grises y hoja Resumen, tabla Art. 40) |
+| `src/lib/storage.js` | IndexedDB: estado y fotos |
+| `src/lib/exporter.js` | Exportar Excel (.xlsx) y paquete .zip; importar y unir paquetes |
+| `src/lib/zip.js` | Crear/leer ZIP sin librerías |
+| `src/lib/files.js` | Compartir/descargar archivos, comprimir fotos (1600 px, JPEG 80 %) |
+| `src/App.jsx` | Estado, navegación, crear/copiar/duplicar/eliminar fichas |
+| `src/components/` | Pantallas: Home, Camp, FormView, PhotoField, Picker, ExportView, InstallHint, Dialogs |
+| `src/styles.css` | Estilos |
+
+## Reglas que no se deben romper
+- **Compatibilidad de datos:** los encargados ya tienen datos guardados en sus celulares. No cambies las letras de columna ni los nombres de las claves en `schema.js`, ni la estructura del estado (`camps`, `recs`, `seq`, `order`) o de IndexedDB, sin una migración.
+- **Excel exportado:** debe mantener la estructura de la plantilla (título fila 1, descripción fila 2, encabezados fila 3, datos desde fila 4, mismas letras de columna).
+- **IDs de ficha:** `PREFIJO-InicialNNN` (p. ej. `DOR-D001`). Son fijos y se usan para nombrar fotos (`DOR-D001_GRANMAR_1.jpg`).
+- **Plantillas:** al copiar una ficha se copian todos los campos excepto `_id`, campamento y fotos.
+- Interfaz pensada para celular, uso a una mano y al sol: botones de 44 px como mínimo, texto de 16 px o más.
+
+## Identidad visual
+Logo "Recolección de datos" (`public/logo-full.png` centrado en Inicio; `public/logo-mark.png` en la cabecera). Paleta del logo: azul marino `#0F4470`, celeste `#2CA8DC`. El rojo `#C62828` se reserva para alertas (No / No cumple / Crítico).
+
+## Cómo verificar cambios sin Node
+- Revisa la sintaxis con cuidado antes de hacer commit (no hay compilación local).
+- Después del push, revisa que el despliegue en Vercel termine bien. Si falla, Daniel copiará el error.
+- Mensajes de commit en español, describiendo el cambio para un no programador.
+
+## Ideas pendientes (consultar antes de implementar)
+- Sincronización en la nube (Supabase o Firebase, plan gratis) para que los 5 encargados y Jefatura vean el avance en línea.
+- Consolidar automáticamente los paquetes de los 5 encargados en la plantilla oficial CAPEX_nov_2026 conservando sus fórmulas.
