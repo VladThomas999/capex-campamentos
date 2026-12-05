@@ -19,12 +19,12 @@ export default function Login({ mode = 'login', pending, onDone, onSkip, canSkip
 
   const login = (e) => {
     e.preventDefault()
-    if (!email || !pass) return setErr('Escribe tu correo y tu contraseña')
+    if (!email || !pass) return setErr('Escribe tu usuario y tu contraseña')
     run(async () => onDone(await signIn(email, pass)))
   }
   const reset = () => {
-    if (!email) return setErr('Escribe tu correo arriba y vuelve a presionar "Olvidé mi contraseña"')
-    run(async () => { await sendReset(email); setMsg('Te enviamos un correo con un enlace para crear una nueva contraseña.') })
+    if (!email) return setErr('Escribe tu usuario o correo arriba y vuelve a presionar "Olvidé mi contraseña"')
+    run(async () => { await sendReset(email); setMsg('Te enviamos un correo con un enlace para crear una nueva contraseña (revisa también el correo no deseado).') })
   }
   const crear = (e) => {
     e.preventDefault()
@@ -58,8 +58,8 @@ export default function Login({ mode = 'login', pending, onDone, onSkip, canSkip
           <h2>Iniciar sesión</h2>
           <p className="m">Entra con la cuenta que te envió el administrador. Tus datos se sincronizarán con los demás encargados cuando haya internet.</p>
           {offline && <p className="note">Estás sin internet. Para entrar la primera vez necesitas conexión.</p>}
-          <label className="lbl" htmlFor="em">Correo</label>
-          <input id="em" type="email" inputMode="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="lbl" htmlFor="em">Usuario o correo</label>
+          <input id="em" type="text" autoCapitalize="none" autoCorrect="off" spellCheck="false" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
           <label className="lbl" htmlFor="pw" style={{ marginTop: 12 }}>Contraseña</label>
           <input id="pw" type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} />
           {err && <p className="err">{err}</p>}

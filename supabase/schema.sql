@@ -116,11 +116,24 @@ revoke all on public.campamentos, public.fichas, public.perfiles from anon;
 grant select, insert, update on public.campamentos, public.fichas to authenticated;
 grant select on public.perfiles to authenticated;
 
+
+-- 6) INICIO DE SESIÓN CON USUARIO (además del correo)
+alter table public.perfiles add column if not exists usuario text;
+create unique index if not exists perfiles_usuario_idx on public.perfiles (lower(usuario));
+
+-- Devuelve el correo de un usuario exacto (no permite listar usuarios)
+create or replace function public.correo_de_usuario(u text)
+returns text language sql stable security definer set search_path = public as $$
+  select correo from public.perfiles where lower(usuario) = lower(trim(u)) limit 1;
+$$;
+revoke all on function public.correo_de_usuario(text) from public;
+grant execute on function public.correo_de_usuario(text) to anon, authenticated;
+
 -- =============================================================
 -- ADMINISTRACIÓN (ejecutar aparte cuando se agregue un usuario)
 -- Asignar nombre, encargado y rol a un usuario por su correo:
 --
--- update public.perfiles set nombre = 'Daniel Vargas', encargado = 'Daniel', rol = 'encargado'
+-- update public.perfiles set nombre = 'Daniel Vargas', usuario = 'basesiso27', encargado = 'Daniel', rol = 'encargado'
 -- where correo = 'correo@ejemplo.com';
 --
 -- Usuario de Jefatura (solo lectura):

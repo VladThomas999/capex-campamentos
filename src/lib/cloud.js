@@ -47,7 +47,7 @@ async function authFetch(path, body, token) {
 }
 function traducir(m) {
   const s = String(m)
-  if (/invalid login credentials/i.test(s)) return 'Correo o contraseña incorrectos'
+  if (/invalid login credentials/i.test(s)) return 'Usuario o contraseña incorrectos'
   if (/email not confirmed/i.test(s)) return 'Tu correo aún no está confirmado. Revisa la invitación en tu correo.'
   if (/password should be at least/i.test(s)) return 'La contraseña es muy corta (mínimo 8 caracteres)'
   if (/rate limit|too many/i.test(s)) return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.'
@@ -55,8 +55,23 @@ function traducir(m) {
   return s
 }
 
-export async function signIn(email, password) {
-  const j = await authFetch('token?grant_type=password', { email: email.trim(), password })
+// Si se escribe un usuario (sin @), se busca el correo que le corresponde
+async function correoDe(usuarioOCorreo) {
+  const v = usuarioOCorreo.trim()
+  if (v.includes('@')) return v
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/correo_de_usuario`, {
+    method: 'POST',
+    headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ u: v })
+  }).catch(() => { throw new Error('Sin conexión a internet') })
+  const c = r.ok ? await r.json().catch(() => null) : null
+  if (!c) throw new Error('Usuario o contraseña incorrectos')
+  return c
+}
+
+export async function signIn(usuarioOCorreo, password) {
+  const email = await correoDe(usuarioOCorreo)
+  const j = await authFetch('token?grant_type=password', { email, password })
   const s = toSession(j)
   s.perfil = await fetchPerfil(s).catch(() => null)
   saveSession(s)
@@ -78,9 +93,10 @@ export async function signOut(s) {
   try { if (s) await authFetch('logout', {}, s.access_token) } catch { /* sin conexión: se cierra igual */ }
   saveSession(null)
 }
-export async function sendReset(email) {
+export async function sendReset(usuarioOCorreo) {
+  const email = await correoDe(usuarioOCorreo)
   const redirect = location.origin + '/'
-  await authFetch(`recover?redirect_to=${encodeURIComponent(redirect)}`, { email: email.trim() })
+  await authFetch(`recover?redirect_to=${encodeURIComponent(redirect)}`, { email })
 }
 export async function setPassword(s, password) {
   const r = await fetch(`${SB_URL}/auth/v1/user`, {
@@ -134,7 +150,7 @@ async function rest(s, path, opts = {}) {
   return r.status === 204 ? null : r.json().catch(() => null)
 }
 export async function fetchPerfil(s) {
-  const a = await rest(s, `perfiles?id=eq.${s.user.id}&select=nombre,encargado,rol,correo`)
+  const a = await rest(s, `perfiles?id=eq.${s.user.id}&select=nombre,usuario,encargado,rol,correo`)
   return (a && a[0]) || null
 }
 

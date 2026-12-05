@@ -37,7 +37,7 @@ export default function SyncPanel({ cloud }) {
         <span className={'sync ' + l.cls}>{l.txt}</span>
       </div>
       <p className="m">
-        {p.nombre || cloud.session.user.email}{p.encargado ? ` · Encargado: ${p.encargado}` : ''}{p.rol === 'jefatura' ? ' · Solo lectura' : ''}
+        {p.nombre || cloud.session.user.email}{p.usuario ? ` (${p.usuario})` : ''}{p.encargado ? ` · Encargado: ${p.encargado}` : ''}{p.rol === 'jefatura' ? ' · Solo lectura' : ''}
         <br />Última sincronización: {hace(cloud.lastAt)}
       </p>
       {cloud.error && cloud.status === 'error' && <p className="note">Detalle: {cloud.error}</p>}
