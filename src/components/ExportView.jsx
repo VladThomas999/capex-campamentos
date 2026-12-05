@@ -4,10 +4,11 @@ import { buildXlsx, buildPackage, importPackage } from '../lib/exporter.js'
 import { countPhotos, clearPhotos, usage } from '../lib/storage.js'
 import { deliver, today, fmtMB } from '../lib/files.js'
 import InstallHint from './InstallHint.jsx'
+import SyncPanel from './SyncPanel.jsx'
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
-export default function ExportView({ D, setD, toast, saveOk, installEvt, setInstallEvt, setDialog }) {
+export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, setInstallEvt, setDialog }) {
   const [scope, setScope] = useState('mine')
   const [busy, setBusy] = useState('')
   const [stats, setStats] = useState({ fotos: 0, mb: null }) // fotos: guardadas por versiones anteriores de la app
@@ -60,6 +61,7 @@ export default function ExportView({ D, setD, toast, saveOk, installEvt, setInst
         {n} fichas guardadas en este equipo{stats.mb != null ? ` (${fmtMB(stats.mb)} usados)` : ''}.
         {!saveOk && <b className="red"> Error al guardar: exporta un paquete ahora.</b>}
       </p>
+      {cloud && <SyncPanel cloud={cloud} />}
       <div className="chips">
         <button className="chip" aria-pressed={scope === 'mine'} onClick={() => setScope('mine')}>Solo {D.enc}</button>
         <button className="chip" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>Todos los campamentos</button>

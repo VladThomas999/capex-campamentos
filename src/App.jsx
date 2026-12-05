@@ -7,6 +7,12 @@ import FormView from './components/FormView.jsx'
 import ExportView from './components/ExportView.jsx'
 import Picker from './components/Picker.jsx'
 import { Confirm, Ask } from './components/Dialogs.jsx'
+import Login from './components/Login.jsx'
+import { syncLabel } from './components/SyncPanel.jsx'
+import { loadSession, saveSession, readAuthHash, signOut, fetchPerfil, freshSession, syncOnce, merge, pendientes, emptySync } from './lib/cloud.js'
+
+// Se lee una sola vez al abrir: enlaces de invitación o de recuperación de contraseña
+const AUTH_HASH = typeof window !== 'undefined' ? readAuthHash() : null
 
 function initial() {
   const D = { v: 1, enc: 'Daniel', all: false, camps: {}, recs: {}, seq: {}, order: CAMPS.map((c) => c[0]) }
@@ -21,6 +27,7 @@ function normalize(D) {
   // Administrador del campamento: siempre el de la lista ADMIN (reemplaza lo guardado antes)
   Object.keys(N.camps).forEach((n) => { N.camps[n] = withAdmin(n, N.camps[n]) })
   delete N.adm
+  N.sync = { ...emptySync(), ...(D.sync || {}) }
   return N
 }
 const isEmptyRec = (r) => Object.keys(r).every((c) => ['_id', '_u', 'A', 'B'].includes(c) || r[c] === '' || r[c] == null)
@@ -35,11 +42,30 @@ export default function App() {
   const tRef = useRef()
   const viewRef = useRef(view)
   viewRef.current = view
+  const DRef = useRef(D)
+  DRef.current = D
+
+  // ----- Nube: sesión y sincronización -----
+  const [session, setSession] = useState(() => (AUTH_HASH && AUTH_HASH.session && /invite|recovery/.test(AUTH_HASH.type) ? null : (AUTH_HASH && AUTH_HASH.session) || loadSession()))
+  const [pwSession, setPwSession] = useState(() => (AUTH_HASH && AUTH_HASH.session && /invite|recovery/.test(AUTH_HASH.type) ? AUTH_HASH.session : null))
+  const [cs, setCs] = useState({ status: 'idle', error: '', online: typeof navigator === 'undefined' ? true : navigator.onLine })
+  const sessRef = useRef(session)
+  sessRef.current = session
+  const running = useRef(false)
+  const canEdit = !session || !session.perfil || session.perfil.rol !== 'jefatura'
+  const canEditRef = useRef(canEdit)
+  canEditRef.current = canEdit
 
   const toast = useCallback((m) => {
     setToastMsg(m)
     clearTimeout(tRef.current)
     tRef.current = setTimeout(() => setToastMsg(''), 2800)
+  }, [])
+
+  // Si llegó un enlace con error (p. ej. invitación vencida), se avisa
+  useEffect(() => {
+    if (AUTH_HASH && AUTH_HASH.error) setTimeout(() => setToastMsg('El enlace no es válido o ya venció. Pide otro o usa "Olvidé mi contraseña".'), 300)
+    if (AUTH_HASH && AUTH_HASH.session && !/invite|recovery/.test(AUTH_HASH.type)) saveSession(AUTH_HASH.session)
   }, [])
 
   // Carga inicial
@@ -67,6 +93,86 @@ export default function App() {
 
   // Cambios al estado: se trabaja sobre una copia
   const mutate = useCallback((fn) => setD((p) => { const n = structuredClone(p); fn(n); return n }), [])
+
+  const syncNow = useCallback(async () => {
+    const s = sessRef.current
+    const cur = DRef.current
+    if (!s || !cur || running.current) return
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { setCs((c) => ({ ...c, online: false })); return }
+    running.current = true
+    setCs((c) => ({ ...c, status: 'sync', online: true }))
+    try {
+      const res = await syncOnce(s, cur, canEditRef.current)
+      if (res.session !== s) { saveSession(res.session); setSession(res.session) }
+      setD((p) => merge(p, res).D)
+      setCs({ status: 'idle', error: '', online: true })
+    } catch (e) {
+      const st = e && e.status
+      if (st === 401 || st === 400 && /refresh/i.test(String(e.message))) setCs({ status: 'auth', error: e.message, online: true })
+      else setCs({ status: 'error', error: (e && e.message) || 'Error', online: navigator.onLine })
+    } finally {
+      running.current = false
+    }
+  }, [])
+
+  // Sincroniza al abrir, cada 20 s, al recuperar internet y al volver a la app
+  useEffect(() => {
+    if (!session || !D) return
+    syncNow()
+    const t = setInterval(syncNow, 20000)
+    const on = () => { setCs((c) => ({ ...c, online: true })); syncNow() }
+    const off = () => setCs((c) => ({ ...c, online: false }))
+    const vis = () => { if (document.visibilityState === 'visible') syncNow() }
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    document.addEventListener('visibilitychange', vis)
+    return () => { clearInterval(t); window.removeEventListener('online', on); window.removeEventListener('offline', off); document.removeEventListener('visibilitychange', vis) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session && session.user && session.user.id, !!D, syncNow])
+
+  // Después de editar, sube los cambios a los pocos segundos
+  const pend = D ? pendientes(D).total : 0
+  const editT = useRef()
+  useEffect(() => {
+    if (!session || !pend) return
+    clearTimeout(editT.current)
+    editT.current = setTimeout(syncNow, 4000)
+  }, [D, pend, session, syncNow])
+
+  const onLogin = (s) => {
+    setPwSession(null)
+    setSession(s)
+    mutate((n) => {
+      n.localOnly = false
+      if (s.perfil && s.perfil.encargado) { n.enc = s.perfil.encargado; n.all = false }
+    })
+    setCs({ status: 'idle', error: '', online: true })
+    toast('Sesión iniciada. Sincronizando…')
+  }
+  // Actualiza el perfil (rol/encargado) cuando hay internet
+  useEffect(() => {
+    if (!session || session.perfil) return
+    freshSession(session).then((s) => fetchPerfil(s).then((perfil) => {
+      if (!perfil) return
+      const n = { ...s, perfil }
+      saveSession(n); setSession(n)
+      if (perfil.encargado) mutate((d) => { d.enc = perfil.encargado })
+    })).catch(() => {})
+  }, [session, mutate])
+
+  const logout = () => {
+    const doIt = async () => {
+      setDialog(null)
+      await signOut(sessRef.current)
+      setSession(null)
+      setCs({ status: 'idle', error: '', online: navigator.onLine })
+      toast('Sesión cerrada')
+    }
+    const p = DRef.current ? pendientes(DRef.current).total : 0
+    if (p) setDialog({ type: 'confirm', text: `Hay ${p} cambio(s) sin subir a la nube. Si cierras sesión no se subirán hasta que vuelvas a entrar. ¿Cerrar sesión igual?`, yes: 'Cerrar sesión', onYes: doIt })
+    else doIt()
+  }
+  const soloLectura = () => { toast('Tu cuenta es de solo lectura'); return true }
 
   // Quita fichas que se crearon pero quedaron vacías
   const cleanup = useCallback(() => {
@@ -124,15 +230,17 @@ export default function App() {
     if (src) toast(`Datos copiados de ${src._id}. Revisa lo que cambie.`)
   }
   const addRecord = (k, c) => {
+    if (!canEdit) return soloLectura()
     if (!D.recs[k].length) return openNew(k, c, null)
     setDialog({ type: 'pick', k, camp: c, withBlank: true, onPick: (src) => { setDialog(null); openNew(k, c, src) } })
   }
-  const updateRec = (k, id, c, v) => mutate((n) => {
+  const updateRec = (k, id, c, v) => !canEdit ? soloLectura() : mutate((n) => {
     if (k === 'DG') { n.camps[id][c] = v; n.camps[id]._u = Date.now(); return }
     const r = n.recs[k].find((x) => x._id === id)
     if (r) { r[c] = v; r._u = Date.now() }
   })
   const copyFrom = (k, id) => {
+    if (!canEdit) return soloLectura()
     const r = D.recs[k].find((x) => x._id === id)
     setDialog({ type: 'pick', k, camp: r.B, excl: id, withBlank: false, onPick: (src) => {
       setDialog(null)
@@ -142,17 +250,39 @@ export default function App() {
     } })
   }
   const duplicate = (k, id) => {
+    if (!canEdit) return soloLectura()
     const src = D.recs[k].find((x) => x._id === id)
     openNew(k, src.B, src, true)
   }
-  const delRecord = (k, id) => setDialog({ type: 'confirm', text: `¿Eliminar la ficha ${id}? No se puede deshacer.`, yes: 'Eliminar', onYes: async () => {
+  const delRecord = (k, id) => !canEdit ? soloLectura() : setDialog({ type: 'confirm', text: `¿Eliminar la ficha ${id}? No se puede deshacer.`, yes: 'Eliminar', onYes: async () => {
     setDialog(null)
     await delPhotosOf(id)
-    mutate((n) => { n.recs[k] = n.recs[k].filter((x) => x._id !== id) })
+    mutate((n) => {
+      const r = n.recs[k].find((x) => x._id === id)
+      n.recs[k] = n.recs[k].filter((x) => x._id !== id)
+      // Se registra la eliminación para avisar a la nube (solo si la ficha ya se había subido)
+      n.sync = { ...emptySync(), ...(n.sync || {}) }
+      if (r && n.sync.pushed['f:' + id] != null) n.sync.tomb.push({ k, id, B: r.B, u: Date.now() })
+    })
     history.back()
   } })
 
   if (!D) return <div className="loading">Cargando…</div>
+
+  // Crear contraseña (desde el enlace de invitación o recuperación)
+  if (pwSession) {
+    return <main><Login mode="password" pending={pwSession} onDone={onLogin} /></main>
+  }
+  // Iniciar sesión (o seguir solo en este equipo)
+  if (!session && !D.localOnly) {
+    return <main><Login onDone={onLogin} canSkip onSkip={() => mutate((n) => { n.localOnly = true })} /></main>
+  }
+  const cloud = {
+    session, status: cs.status, error: cs.error, online: cs.online, pending: pend,
+    lastAt: D.sync && D.sync.at, syncNow, logout,
+    login: () => mutate((n) => { n.localOnly = false })
+  }
+  const sl = syncLabel(cloud)
 
   const v = view
   let body
@@ -165,6 +295,7 @@ export default function App() {
         const nm = name.trim().toUpperCase()
         if (!nm) return
         if (D.camps[nm]) return toast('Ese campamento ya existe')
+        if (!canEdit) return soloLectura()
         mutate((n) => { n.camps[nm] = withAdmin(nm, { A: nm, B: n.enc }); n.order.push(nm) })
       } })} />
   } else if (v.v === 'campamento') {
@@ -182,7 +313,7 @@ export default function App() {
       : <p className="m">Esta ficha ya no existe.</p>
   } else if (v.v === 'exportar') {
     sub = 'Exportar y respaldar'
-    body = <ExportView D={D} setD={setD} toast={toast} saveOk={saveOk} installEvt={installEvt} setInstallEvt={setInstallEvt} setDialog={setDialog} />
+    body = <ExportView cloud={cloud} D={D} setD={setD} toast={toast} saveOk={saveOk} installEvt={installEvt} setInstallEvt={setInstallEvt} setDialog={setDialog} />
   }
 
   return (
@@ -190,6 +321,7 @@ export default function App() {
       <header>
         {v.v !== 'inicio' ? <button className="hb" aria-label="Volver" onClick={back}>←</button> : <span className="brand"><img src="/logo-mark.png" alt="Logo Recolección de datos" /></span>}
         <h1>Levantamiento CAPEX<small>{sub}</small></h1>
+        {session && <button className={'sb ' + sl.cls} title={sl.txt} aria-label={'Sincronización: ' + sl.txt} onClick={() => { cleanup(); go({ v: 'exportar' }) }}>{sl.cls === 'ok' ? '✓' : sl.cls === 'run' ? '↻' : cloud.pending ? cloud.pending : '!'}</button>}
         {v.v !== 'exportar' && <button className="hb" onClick={() => { cleanup(); go({ v: 'exportar' }) }}>Exportar</button>}
       </header>
       <main>{body}</main>

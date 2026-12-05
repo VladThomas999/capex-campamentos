@@ -16,7 +16,13 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 - **La app ya no maneja fotos** (desde `capex-v0.3.7`): no toma, guarda ni exporta fotos. En el Excel exportado la columna de fotos de cada hoja se mantiene (mismo encabezado y letra) pero sale **vacía**, más ancha (~40) y con filas de datos altas (~120): cada encargado pega las fotos **manualmente** desde su PC. El paquete .zip solo lleva el Excel y `respaldo_datos.json`; al importar paquetes antiguos se ignora su carpeta `Fotos`. En Exportar hay un botón para borrar las fotos que quedaron guardadas de versiones anteriores.
 
 ## Tecnología
-- React 19 + Vite 7, sin otras dependencias. Sin backend: todo se guarda en el dispositivo (IndexedDB).
+- React 19 + Vite 7, sin otras dependencias. Todo se guarda primero en el dispositivo (IndexedDB) y funciona sin internet.
+- **Sincronización en la nube (Supabase)** desde `capex-v0.4.0-beta`: proyecto `Poryecto_DatosCamp` (organización SISOVT), URL `https://bigqevbxoaptunflwziw.supabase.co`, clave pública `app_capex` (publishable, puede ir en el código). Nunca usar ni pedir la clave secreta.
+  - `src/lib/cloud.js`: inicio de sesión (REST de Supabase Auth, sin librerías), sesión en localStorage, `syncOnce` (sube pendientes y baja cambios desde `D.sync.last`) y `merge` (gana la versión más reciente por `_u`; fichas eliminadas como "borrada").
+  - Estado de sincronización en `D.sync = { pushed, last, tomb, at }`; `D.localOnly` = usar sin cuenta.
+  - Tablas `perfiles` (rol `encargado` o `jefatura`), `campamentos`, `fichas`; reglas RLS en `supabase/schema.sql` (ejecutar en el SQL Editor).
+  - Usuarios: se invitan desde Supabase → Authentication → Users → Invite user; el enlace abre la app y pide crear contraseña. Luego asignar encargado/rol con el UPDATE del final de `schema.sql`.
+  - Supabase → Authentication → URL Configuration: Site URL debe ser la dirección de la app publicada.
 - `public/sw.js`: service worker propio para funcionar offline. **En cada cambio que se publique, sube el número de `VERSION`** (p. ej. `capex-v0.3.3` → `capex-v0.3.4`) para que los celulares descarguen la versión nueva.
 - `public/manifest.webmanifest`: nombre, colores e íconos de la app instalada.
 
@@ -50,5 +56,4 @@ Logo "Recolección de datos" (`public/logo-full.png` centrado en Inicio; `public
 - Mensajes de commit en español, describiendo el cambio para un no programador.
 
 ## Ideas pendientes (consultar antes de implementar)
-- Sincronización en la nube (Supabase o Firebase, plan gratis) para que los 5 encargados y Jefatura vean el avance en línea.
 - Consolidar automáticamente los paquetes de los 5 encargados en la plantilla oficial CAPEX_nov_2026 conservando sus fórmulas.
