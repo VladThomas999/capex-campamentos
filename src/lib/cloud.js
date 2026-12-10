@@ -155,7 +155,7 @@ export async function fetchPerfil(s) {
 }
 
 // ---------- sincronización ----------
-const isEmptyRec = (r) => Object.keys(r).every((c) => ['_id', '_u', 'A', 'B'].includes(c) || r[c] === '' || r[c] == null)
+const isEmptyRec = (r) => Object.keys(r).every((c) => ['_id', '_u', 'B'].includes(c) || r[c] === '' || r[c] == null)
 export const emptySync = () => ({ pushed: {}, last: '1970-01-01T00:00:00Z', tomb: [], at: 0 })
 
 // Lo que falta subir: campamentos y fichas modificados desde la última subida, y fichas eliminadas

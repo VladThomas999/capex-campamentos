@@ -42,9 +42,11 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 ## Reglas que no se deben romper
 - **Compatibilidad de datos:** los encargados ya tienen datos guardados en sus celulares. No cambies las letras de columna ni los nombres de las claves en `schema.js`, ni la estructura del estado (`camps`, `recs`, `seq`, `order`) o de IndexedDB, sin una migración.
 - **Excel exportado:** debe mantener la estructura de la plantilla (título fila 1, descripción fila 2, encabezados fila 3, datos desde fila 4, mismas letras de columna).
-- **IDs de ficha:** `PREFIJO-InicialNNN` (p. ej. `DOR-D001`). Son fijos; sirven para identificar qué fotos pegar en cada fila del Excel.
+- **IDs de ficha (desde `capex-v0.4.3-beta`):** cada ficha tiene dos códigos.
+  - `_id` interno `PREFIJO-InicialNNN` (p. ej. `DOR-D001`): lo genera la app, es fijo y **no se muestra**; es la clave para sincronizar con la nube, unir paquetes y navegar. No cambiarlo nunca.
+  - Campo `A` ("ID", columna A del Excel): lo **escribe el usuario**; las fichas nuevas empiezan vacías. Las fichas creadas antes no tienen `A` y muestran su `_id` (se conserva su código). Usar siempre `recCode(r)` / `recName(r)` de `schema.js` para mostrarlo o exportarlo. Si se repite en la misma hoja, solo se avisa.
 - **Fotos:** no volver a agregar fotos en la app sin consultar. La columna de fotos (tipo `fot` en `schema.js`) no se muestra en el formulario y se exporta vacía.
-- **Plantillas:** al copiar una ficha se copian todos los campos excepto `_id`, campamento y la columna de fotos.
+- **Plantillas:** al copiar una ficha se copian todos los campos excepto `_id`, el ID escrito por el usuario (`A`), campamento y la columna de fotos.
 - Interfaz pensada para celular, uso a una mano y al sol: botones de 44 px como mínimo, texto de 16 px o más.
 
 ## Identidad visual

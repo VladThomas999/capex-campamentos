@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SHK } from '../lib/schema.js'
+import { SHK, recName } from '../lib/schema.js'
 import { recLabel, status } from '../lib/calc.js'
 
 // Selector de plantilla: ficha en blanco o copiar los datos de una ficha ya registrada
@@ -13,7 +13,7 @@ export default function Picker({ D, k, camp, excl, withBlank, onPick, onClose })
   const shown = list.filter((r) => {
     if (!ql) return true
     const l = recLabel(k, r)
-    return [r._id, r.B, l.t, l.m].join(' ').toLowerCase().includes(ql)
+    return [recName(r), r.B, l.t, l.m].join(' ').toLowerCase().includes(ql)
   })
   return (
     <div className="modal" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -31,7 +31,7 @@ export default function Picker({ D, k, camp, excl, withBlank, onPick, onClose })
           const [cl, tx] = status(k, r, D.camps)
           return (
             <button key={r._id} className="pi" onClick={() => onPick(r)}>
-              <b>{r._id}</b> {l.t} {tx && <span className={'tag ' + cl}>{tx}</span>}
+              <b>{recName(r)}</b> {l.t} {tx && <span className={'tag ' + cl}>{tx}</span>}
               <small>{r.B}{l.m ? ' · ' + l.m : ''}</small>
             </button>
           )

@@ -1,4 +1,4 @@
-import { SH, costCol } from '../lib/schema.js'
+import { SH, costCol, recName } from '../lib/schema.js'
 import { calc, resumen, status, recLabel, N0 } from '../lib/calc.js'
 
 function Kpi({ t, v, bad }) {
@@ -51,7 +51,7 @@ export default function Camp({ D, camp, go, addRecord }) {
               return (
                 <div className="rec" key={r._id} onClick={() => go({ v: 'ficha', camp, k: s.k, id: r._id })}>
                   <div>
-                    <b>{r._id}</b> {l.t}
+                    <b>{recName(r)}</b> {l.t}
                     <small>{[l.m, cost ? 'USD ' + cost.toLocaleString('es-EC') : ''].filter(Boolean).join(' · ')}</small>
                   </div>
                   {tx && <span className={'tag ' + cl}>{tx}</span>}

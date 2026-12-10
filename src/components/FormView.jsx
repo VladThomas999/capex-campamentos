@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DG, SHK, LS, BADV, ADMIN } from '../lib/schema.js'
+import { DG, SHK, LS, BADV, ADMIN, recCode, recName } from '../lib/schema.js'
 import { calc } from '../lib/calc.js'
 
 const RED = ['No', 'No cumple', 'Crítico']
@@ -65,8 +65,20 @@ export default function FormView({ D, k, r, id, update, toast, onDone, onCopy, o
     const fid = 'f_' + c
     // Administrador del campamento: fijo (solo lectura) si el campamento está en la lista ADMIN
     const adm = k === 'DG' && c === 'D' && ADMIN[id]
-    if (t === 'id' || t === 'ro' || t === 'camp' || adm) {
-      return <div className="f" key={c}><span className="lbl">{l}</span><div className="calc">{t === 'id' ? r._id : adm || v}</div></div>
+    // ID de la ficha: lo escribe el usuario. Avisa si otra ficha de la misma hoja ya usa ese código.
+    if (t === 'id') {
+      const code = recCode(r)
+      const dup = code.trim() && D.recs[k].some((x) => x._id !== r._id && recCode(x).trim().toUpperCase() === code.trim().toUpperCase())
+      return (
+        <div className="f" key={c}>
+          <label className="lbl" htmlFor={fid}>{l}</label>
+          <input id={fid} value={code} placeholder="Escribe el código de la ficha" autoComplete="off" onChange={(e) => set(c, e.target.value)} />
+          {dup && <div className="gpsinfo"><span className="warn">Otra ficha de esta hoja ya usa el código {code.trim()}</span></div>}
+        </div>
+      )
+    }
+    if (t === 'ro' || t === 'camp' || adm) {
+      return <div className="f" key={c}><span className="lbl">{l}</span><div className="calc">{adm || v}</div></div>
     }
     if (t === 'c') {
       const cv = o[c]
@@ -119,7 +131,7 @@ export default function FormView({ D, k, r, id, update, toast, onDone, onCopy, o
 
   return (
     <>
-      <h2>{k === 'DG' ? 'Datos generales' : r._id}</h2>
+      <h2>{k === 'DG' ? 'Datos generales' : recName(r)}</h2>
       <p className="m">{S.d}</p>
       {k !== 'DG' && (
         <div className="tools">

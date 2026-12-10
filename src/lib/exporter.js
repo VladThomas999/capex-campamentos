@@ -1,6 +1,6 @@
 // Exportación a Excel (.xlsx) con la misma estructura que la plantilla CAPEX_nov_2026
 // (título fila 1, descripción fila 2, encabezados fila 3, datos desde la fila 4, mismas letras de columna).
-import { DG, SH, withAdmin } from './schema.js'
+import { DG, SH, withAdmin, recCode } from './schema.js'
 import { calc, num } from './calc.js'
 import { zip, unzip } from './zip.js'
 
@@ -28,7 +28,7 @@ function sheetXml(S, rows, k, camps) {
     const R = i + 4
     const o = calc(k, r, camps)
     // La columna de fotos sale vacía: cada encargado pega las fotos desde su PC
-    x += `<row r="${R}"${tall}>${cols.map(([c, , t]) => cell(c + R, t === 'fot' ? '' : t === 'id' ? r._id : t === 'c' ? o[c] : t === 'n' && num(r[c]) != null ? num(r[c]) : r[c])).join('')}</row>`
+    x += `<row r="${R}"${tall}>${cols.map(([c, , t]) => cell(c + R, t === 'fot' ? '' : t === 'id' ? recCode(r) : t === 'c' ? o[c] : t === 'n' && num(r[c]) != null ? num(r[c]) : r[c])).join('')}</row>`
   })
   return x + '</sheetData></worksheet>'
 }

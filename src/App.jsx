@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CAMPS, withAdmin, SH, SHK, fotCol } from './lib/schema.js'
+import { CAMPS, withAdmin, SH, SHK, fotCol, recName } from './lib/schema.js'
 import { loadState, saveState, askPersist, delPhotosOf } from './lib/storage.js'
 import Home from './components/Home.jsx'
 import Camp from './components/Camp.jsx'
@@ -30,7 +30,7 @@ function normalize(D) {
   N.sync = { ...emptySync(), ...(D.sync || {}) }
   return N
 }
-const isEmptyRec = (r) => Object.keys(r).every((c) => ['_id', '_u', 'A', 'B'].includes(c) || r[c] === '' || r[c] == null)
+const isEmptyRec = (r) => Object.keys(r).every((c) => ['_id', '_u', 'B'].includes(c) || r[c] === '' || r[c] == null)
 
 export default function App() {
   const [D, setD] = useState(null)
@@ -222,12 +222,12 @@ export default function App() {
       if (i >= 0 && isEmptyRec(a[i])) a.splice(i, 1)
     }
     const id = newId(n, k, c)
-    const r = { _id: id, B: c, _u: Date.now() }
+    const r = { _id: id, A: '', B: c, _u: Date.now() } // A: código que escribe el usuario (empieza vacío)
     if (src) copyInto(k, src, r)
     n.recs[k].push(r)
     setD(n)
     go({ v: 'ficha', camp: c, k, id }, replace)
-    if (src) toast(`Datos copiados de ${src._id}. Revisa lo que cambie.`)
+    if (src) toast(`Datos copiados de ${recName(src)}. Revisa lo que cambie.`)
   }
   const addRecord = (k, c) => {
     if (!canEdit) return soloLectura()
@@ -246,7 +246,7 @@ export default function App() {
       setDialog(null)
       if (!src) return
       mutate((n) => { const t = n.recs[k].find((x) => x._id === id); copyInto(k, src, t) })
-      toast(`Datos copiados de ${src._id}`)
+      toast(`Datos copiados de ${recName(src)}`)
     } })
   }
   const duplicate = (k, id) => {
@@ -254,7 +254,7 @@ export default function App() {
     const src = D.recs[k].find((x) => x._id === id)
     openNew(k, src.B, src, true)
   }
-  const delRecord = (k, id) => !canEdit ? soloLectura() : setDialog({ type: 'confirm', text: `¿Eliminar la ficha ${id}? No se puede deshacer.`, yes: 'Eliminar', onYes: async () => {
+  const delRecord = (k, id) => !canEdit ? soloLectura() : setDialog({ type: 'confirm', text: `¿Eliminar la ficha ${recName(D.recs[k].find((x) => x._id === id) || { _id: id })}? No se puede deshacer.`, yes: 'Eliminar', onYes: async () => {
     setDialog(null)
     await delPhotosOf(id)
     mutate((n) => {
