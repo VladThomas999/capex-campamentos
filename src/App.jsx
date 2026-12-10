@@ -323,6 +323,7 @@ export default function App() {
         <h1>Levantamiento CAPEX<small>{sub}</small></h1>
         {session && <button className={'sb ' + sl.cls} title={sl.txt} aria-label={'Sincronización: ' + sl.txt} onClick={() => { cleanup(); go({ v: 'exportar' }) }}>{sl.cls === 'ok' ? '✓' : sl.cls === 'run' ? '↻' : cloud.pending ? cloud.pending : '!'}</button>}
         {v.v !== 'exportar' && <button className="hb" onClick={() => { cleanup(); go({ v: 'exportar' }) }}>Exportar</button>}
+        {session && <button className="hb out" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout}><span className="l">Cerrar sesión</span><span className="s">Salir</span></button>}
       </header>
       <main>{body}</main>
       {toastMsg && <div className="toast" role="status">{toastMsg}</div>}

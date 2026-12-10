@@ -41,10 +41,8 @@ export default function SyncPanel({ cloud }) {
         <br />Última sincronización: {hace(cloud.lastAt)}
       </p>
       {cloud.error && cloud.status === 'error' && <p className="note">Detalle: {cloud.error}</p>}
-      <div className="inl">
-        <button className="btn ghost" disabled={cloud.status === 'sync' || !cloud.online} onClick={cloud.syncNow}>Sincronizar ahora</button>
-        <button className="btn del" onClick={cloud.logout}>Cerrar sesión</button>
-      </div>
+      <button className="btn ghost wide" disabled={cloud.status === 'sync' || !cloud.online} onClick={cloud.syncNow}>Sincronizar ahora</button>
+      <p className="m" style={{ marginTop: 10 }}>Para salir de tu cuenta usa el botón <b>Cerrar sesión</b> de arriba. La sesión queda abierta hasta que la cierres, para que puedas usar la app sin internet.</p>
     </div>
   )
 }
