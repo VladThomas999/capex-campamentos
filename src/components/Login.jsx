@@ -3,7 +3,7 @@ import { signIn, sendReset, setPassword, saveSession, fetchPerfil } from '../lib
 
 // Pantalla de inicio de sesión. También sirve para crear la contraseña desde el enlace de invitación
 // o de recuperación que llega al correo (mode = 'password').
-export default function Login({ mode = 'login', pending, onDone, onSkip, canSkip }) {
+export default function Login({ mode = 'login', pending, onDone, onSkip, canSkip, fromLocal }) {
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
   const [pass2, setPass2] = useState('')
@@ -69,7 +69,7 @@ export default function Login({ mode = 'login', pending, onDone, onSkip, canSkip
         </form>
       )}
       {canSkip && mode !== 'password' && (
-        <button className="btn ghost wide" onClick={onSkip}>Seguir sin sincronizar (solo este equipo)</button>
+        <button className="btn ghost wide" onClick={onSkip}>{fromLocal ? '← Volver (seguir sin cuenta)' : 'Seguir sin sincronizar (solo este equipo)'}</button>
       )}
     </div>
   )

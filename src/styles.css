@@ -109,6 +109,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px s
 .err { color: var(--red); font-weight: 600; margin: 10px 0 0 }
 .hb.out { background: rgba(198, 40, 40, .9) }
 .hb.out .s { display: none }
-@media (max-width: 480px) { .hb.out .l { display: none } .hb.out .s { display: inline } header { gap: 6px } .hb { padding: 0 10px } }
+.hb.in { background: #2CA8DC }
+.hb.in .s { display: none }
+@media (max-width: 480px) { .hb.out .l, .hb.in .l { display: none } .hb.out .s, .hb.in .s { display: inline } header { gap: 6px } .hb { padding: 0 10px } }
 header h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 @media (max-width: 480px) { header h1 { font-size: 16px } .sb { min-width: 40px; padding: 0 8px } }

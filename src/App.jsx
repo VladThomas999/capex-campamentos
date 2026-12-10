@@ -40,6 +40,7 @@ export default function App() {
   const [view, setView] = useState({ v: 'inicio' })
   const [toastMsg, setToastMsg] = useState('')
   const [dialog, setDialog] = useState(null)
+  const [askLogin, setAskLogin] = useState(false) // pantalla de inicio de sesión abierta desde el modo sin cuenta
   const [installEvt, setInstallEvt] = useState(null)
   const [saveOk, setSaveOk] = useState(true)
   const tRef = useRef()
@@ -144,6 +145,7 @@ export default function App() {
 
   const onLogin = (s) => {
     setPwSession(null)
+    setAskLogin(false)
     setSession(s)
     mutate((n) => {
       n.localOnly = false
@@ -277,13 +279,14 @@ export default function App() {
     return <main><Login mode="password" pending={pwSession} onDone={onLogin} /></main>
   }
   // Iniciar sesión (o seguir solo en este equipo)
-  if (!session && !D.localOnly) {
-    return <main><Login onDone={onLogin} canSkip onSkip={() => mutate((n) => { n.localOnly = true })} /></main>
+  if (!session && (!D.localOnly || askLogin)) {
+    return <main><Login onDone={onLogin} canSkip fromLocal={D.localOnly}
+      onSkip={() => { setAskLogin(false); mutate((n) => { n.localOnly = true }) }} /></main>
   }
   const cloud = {
     session, status: cs.status, error: cs.error, online: cs.online, pending: pend,
     lastAt: D.sync && D.sync.at, syncNow, logout,
-    login: () => mutate((n) => { n.localOnly = false })
+    login: () => setAskLogin(true)
   }
   const sl = syncLabel(cloud)
 
@@ -323,9 +326,10 @@ export default function App() {
     <>
       <header>
         {v.v !== 'inicio' ? <button className="hb" aria-label="Volver" onClick={back}>←</button> : <span className="brand"><img src="/logo-mark.png" alt="Logo Recolección de datos" /></span>}
-        <h1>Levantamiento CAPEX<small>{sub}</small></h1>
+        <h1>Levantamiento CAPEX<small>{!session && v.v === 'inicio' ? 'Sin cuenta: no se sube a la nube' : sub}</small></h1>
         {session && <button className={'sb ' + sl.cls} title={sl.txt} aria-label={'Sincronización: ' + sl.txt} onClick={() => { cleanup(); go({ v: 'exportar' }) }}>{sl.cls === 'ok' ? '✓' : sl.cls === 'run' ? '↻' : cloud.pending ? cloud.pending : '!'}</button>}
         {v.v !== 'exportar' && <button className="hb" onClick={() => { cleanup(); go({ v: 'exportar' }) }}>Exportar</button>}
+        {!session && <button className="hb in" aria-label="Iniciar sesión" title="Iniciar sesión" onClick={() => setAskLogin(true)}><span className="l">Iniciar sesión</span><span className="s">Entrar</span></button>}
         {session && <button className="hb out" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout}><span className="l">Cerrar sesión</span><span className="s">Salir</span></button>}
       </header>
       <main>{body}</main>
