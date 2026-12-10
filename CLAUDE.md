@@ -12,7 +12,7 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 - Publicada en **https://capex-campamentos.vercel.app** (Vercel, plan Hobby gratis).
 - Repositorio: **VladThomas999/capex-campamentos** (privado). Cada push a `main` lo publica Vercel automáticamente en 1–2 minutos.
 - Se basa en la plantilla Excel **CAPEX_nov_2026.xlsx**: mismas hojas, columnas (misma letra), listas desplegables y fórmulas.
-- Encargados: Christian, Daniel, Franklin, Hellen, Jean (41 campamentos en total, 12 de Daniel).
+- Encargados: Christian, Daniel, Franklin, Hellen, Jean (39 campamentos en total, 10 de Daniel). ACUALIT 2 y AQUANATURISA S.A.S. se quitaron de la lista (`EXCLUIDOS` en `schema.js`): sus datos guardados no se borran y, si tienen fichas, se siguen mostrando.
 - **La app ya no maneja fotos** (desde `capex-v0.3.7`): no toma, guarda ni exporta fotos. En el Excel exportado la columna de fotos de cada hoja se mantiene (mismo encabezado y letra) pero sale **vacía**, más ancha (~40) y con filas de datos altas (~120): cada encargado pega las fotos **manualmente** desde su PC. El paquete .zip solo lleva el Excel y `respaldo_datos.json`; al importar paquetes antiguos se ignora su carpeta `Fotos`. En Exportar hay un botón para borrar las fotos que quedaron guardadas de versiones anteriores.
 
 ## Tecnología

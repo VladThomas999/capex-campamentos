@@ -4,7 +4,7 @@
 //   se suben los cambios pendientes y se descargan los de los demás.
 // La clave pública (publishable) está hecha para ir dentro de la app: la seguridad la ponen
 // las reglas RLS de la base de datos (ver supabase/schema.sql).
-import { withAdmin } from './schema.js'
+import { withAdmin, EXCLUIDOS } from './schema.js'
 
 const env = (import.meta && import.meta.env) || {}
 export const SB_URL = env.VITE_SUPABASE_URL || 'https://bigqevbxoaptunflwziw.supabase.co'
@@ -226,7 +226,7 @@ export function merge(prev, res) {
     const loc = D.camps[row.id]
     if (!loc || (row.u || 0) > (loc._u || 0)) {
       D.camps[row.id] = withAdmin(row.id, { ...row.datos, A: row.id, _u: row.u })
-      if (!D.order.includes(row.id)) D.order.push(row.id)
+      if (!D.order.includes(row.id) && !EXCLUIDOS.includes(row.id)) D.order.push(row.id)
       sy.pushed['c:' + row.id] = row.u
       nuevos++
     }

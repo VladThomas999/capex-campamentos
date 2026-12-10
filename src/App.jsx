@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CAMPS, withAdmin, SH, SHK, fotCol, recName } from './lib/schema.js'
+import { CAMPS, EXCLUIDOS, withAdmin, SH, SHK, fotCol, recName } from './lib/schema.js'
 import { loadState, saveState, askPersist, delPhotosOf } from './lib/storage.js'
 import Home from './components/Home.jsx'
 import Camp from './components/Camp.jsx'
@@ -24,6 +24,9 @@ function normalize(D) {
   const base = initial()
   const N = { ...base, ...D, camps: { ...base.camps, ...(D.camps || {}) }, recs: { ...base.recs, ...(D.recs || {}) }, seq: D.seq || {} }
   N.order = [...new Set([...(D.order || []), ...base.order, ...Object.keys(N.camps)])]
+  // Campamentos quitados: se ocultan de la lista solo si no tienen fichas (sus datos se conservan)
+  const conFichas = new Set(Object.values(N.recs).flat().map((r) => r && r.B))
+  N.order = N.order.filter((c) => !EXCLUIDOS.includes(c) || conFichas.has(c))
   // Administrador del campamento: siempre el de la lista ADMIN (reemplaza lo guardado antes)
   Object.keys(N.camps).forEach((n) => { N.camps[n] = withAdmin(n, N.camps[n]) })
   delete N.adm
