@@ -25,7 +25,7 @@ export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, 
     try { await fn() } catch (e) { toast('Error: ' + (e && e.message ? e.message : 'no se pudo completar')) } finally { setBusy('') }
   }
   const excel = () => run('xlsx', async () => {
-    const r = await deliver(base + '.xlsx', buildXlsx(D, scope), XLSX)
+    const r = await deliver(base + '.xlsx', await buildXlsx(D, scope), XLSX)
     if (r !== 'cancelled') toast('Excel listo')
   })
   const paquete = () => run('zip', async () => {
@@ -75,7 +75,7 @@ export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, 
 
       <div className="card">
         <b>Solo Excel (.xlsx)</b>
-        <p className="m">Mismas hojas, columnas y filas que la plantilla CAPEX_nov_2026 (encabezados en la fila 3, datos desde la fila 4). Los campos calculados salen como valores: al pegar en la plantilla, pega solo las columnas azules. La columna de fotos sale vacía y con filas altas para que pegues las fotos desde tu PC.</p>
+        <p className="m">Sale en la plantilla oficial CAPEX_DE_CAMPAMENTOS: mismas hojas, columnas, listas desplegables y fórmulas, con la hoja Resumen calculada. Los datos empiezan en la fila 4.</p>
         <button className="btn wide" disabled={!!busy} onClick={excel}>{busy === 'xlsx' ? 'Preparando…' : 'Descargar Excel'}</button>
       </div>
 

@@ -11,9 +11,12 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 
 - Publicada en **https://capex-campamentos.vercel.app** (Vercel, plan Hobby gratis).
 - Repositorio: **VladThomas999/capex-campamentos** (privado). Cada push a `main` lo publica Vercel automáticamente en 1–2 minutos.
-- Se basa en la plantilla Excel **CAPEX_nov_2026.xlsx**: mismas hojas, columnas (misma letra), listas desplegables y fórmulas.
+- Plantilla oficial desde `capex-v0.5.0-beta`: **CAPEX_DE_CAMPAMENTOS** (`public/plantilla_capex.xlsx`). La app muestra y exporta solo sus columnas, con su misma letra (mapa `XL` en `schema.js`).
+  - Las **claves internas** de cada ficha siguen siendo las letras de la plantilla anterior CAPEX_nov_2026 (no cambian, así los datos guardados siguen sirviendo). `S.cols` = columnas visibles `[clave, etiqueta, tipo, letraExcel]`; `S.allCols` = todas, incluidas las ocultas. Campos que la plantilla ya no tiene quedan guardados pero no se muestran ni exportan.
+  - Campo nuevo **Personal** en Dormitorios: clave interna `PER`, columna D del Excel.
+  - Exportar = abrir la plantilla, escribir los datos desde la fila 4 (conserva fórmulas, Resumen, listas y formato; Excel recalcula al abrir). La plantilla está extendida a 600 filas por hoja (Datos generales: 58) y guardada sin compresión para que la app la lea; si se cambia la plantilla, regenerarla igual.
 - Encargados: Christian, Daniel, Franklin, Hellen, Jean (39 campamentos en total, 10 de Daniel). ACUALIT 2 y AQUANATURISA S.A.S. se quitaron de la lista (`EXCLUIDOS` en `schema.js`): sus datos guardados no se borran y, si tienen fichas, se siguen mostrando.
-- **La app ya no maneja fotos** (desde `capex-v0.3.7`): no toma, guarda ni exporta fotos. En el Excel exportado la columna de fotos de cada hoja se mantiene (mismo encabezado y letra) pero sale **vacía**, más ancha (~40) y con filas de datos altas (~120): cada encargado pega las fotos **manualmente** desde su PC. El paquete .zip solo lleva el Excel y `respaldo_datos.json`; al importar paquetes antiguos se ignora su carpeta `Fotos`. En Exportar hay un botón para borrar las fotos que quedaron guardadas de versiones anteriores.
+- **La app ya no maneja fotos** (desde `capex-v0.3.7`). La plantilla CAPEX_DE_CAMPAMENTOS no tiene columna de fotos. El paquete .zip solo lleva el Excel y `respaldo_datos.json`; al importar paquetes antiguos se ignora su carpeta `Fotos`. En Exportar hay un botón para borrar las fotos que quedaron guardadas de versiones anteriores.
 
 ## Tecnología
 - React 19 + Vite 7, sin otras dependencias. Todo se guarda primero en el dispositivo (IndexedDB) y funciona sin internet.
@@ -32,7 +35,7 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 | `src/lib/schema.js` | Hojas, columnas, tipos de campo, listas (`LS`), campamentos (`CAMPS`), encargados (`ENC`), parámetros (`P`) |
 | `src/lib/calc.js` | Réplica de las fórmulas del Excel (columnas grises y hoja Resumen, tabla Art. 40) |
 | `src/lib/storage.js` | IndexedDB: estado; contar/borrar fotos de versiones anteriores (almacén `photos`, se conserva) |
-| `src/lib/exporter.js` | Exportar Excel (.xlsx) y paquete .zip; importar y unir paquetes |
+| `src/lib/exporter.js` | Exportar Excel llenando la plantilla oficial, paquete .zip; importar y unir paquetes |
 | `src/lib/zip.js` | Crear/leer ZIP sin librerías |
 | `src/lib/files.js` | Compartir/descargar archivos, formatos de fecha y tamaño |
 | `src/App.jsx` | Estado, navegación, crear/copiar/duplicar/eliminar fichas |
@@ -41,7 +44,7 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 
 ## Reglas que no se deben romper
 - **Compatibilidad de datos:** los encargados ya tienen datos guardados en sus celulares. No cambies las letras de columna ni los nombres de las claves en `schema.js`, ni la estructura del estado (`camps`, `recs`, `seq`, `order`) o de IndexedDB, sin una migración.
-- **Excel exportado:** debe mantener la estructura de la plantilla (título fila 1, descripción fila 2, encabezados fila 3, datos desde fila 4, mismas letras de columna).
+- **Excel exportado:** se genera llenando `public/plantilla_capex.xlsx` (título fila 1, descripción fila 2, encabezados fila 3, datos desde fila 4). No cambiar letras: si cambia la plantilla, actualizar el mapa `XL`.
 - **IDs de ficha (desde `capex-v0.4.3-beta`):** cada ficha tiene dos códigos.
   - `_id` interno `PREFIJO-InicialNNN` (p. ej. `DOR-D001`): lo genera la app, es fijo y **no se muestra**; es la clave para sincronizar con la nube, unir paquetes y navegar. No cambiarlo nunca.
   - Campo `A` ("ID", columna A del Excel): lo **escribe el usuario**; las fichas nuevas empiezan vacías. Las fichas creadas antes no tienen `A` y muestran su `_id` (se conserva su código). Usar siempre `recCode(r)` / `recName(r)` de `schema.js` para mostrarlo o exportarlo. Si se repite en la misma hoja, solo se avisa.
@@ -58,4 +61,3 @@ Logo "Recolección de datos" (`public/logo-full.png` centrado en Inicio; `public
 - Mensajes de commit en español, describiendo el cambio para un no programador.
 
 ## Ideas pendientes (consultar antes de implementar)
-- Consolidar automáticamente los paquetes de los 5 encargados en la plantilla oficial CAPEX_nov_2026 conservando sus fórmulas.

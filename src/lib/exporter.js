@@ -1,55 +1,87 @@
-// Exportación a Excel (.xlsx) con la misma estructura que la plantilla CAPEX_nov_2026
-// (título fila 1, descripción fila 2, encabezados fila 3, datos desde la fila 4, mismas letras de columna).
+// Exportación a Excel (.xlsx) llenando la plantilla oficial CAPEX_DE_CAMPAMENTOS (public/plantilla_capex.xlsx):
+// mismas hojas (Instrucciones, Resumen, Parámetros, Listas), fórmulas, listas desplegables y formato.
+// La app solo escribe los datos desde la fila 4; las columnas grises conservan su fórmula y Excel
+// las recalcula al abrir (también se deja el valor calculado para que se vea en vistas previas).
 import { DG, SH, withAdmin, recCode } from './schema.js'
 import { calc, num } from './calc.js'
 import { zip, unzip } from './zip.js'
 
+export const PLANTILLA = '/plantilla_capex.xlsx'
 const XE = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
-function cell(ref, v, st) {
-  if (v === '' || v == null) return ''
-  if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${st ? ` s="${st}"` : ''}><v>${v}</v></c>`
-  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v)
-  if (m) return `<c r="${ref}" s="3"><v>${(Date.UTC(+m[1], m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 864e5}</v></c>`
-  return `<c r="${ref}"${st ? ` s="${st}"` : ''} t="inlineStr"><is><t xml:space="preserve">${XE(v)}</t></is></c>`
-}
-const colIdx = (L) => [...L].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0)
-
-function sheetXml(S, rows, k, camps) {
-  const cols = S.cols.filter((c) => c[0] !== '#')
-  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'
-  cols.forEach(([c, , t]) => {
-    const i = colIdx(c)
-    x += `<col min="${i}" max="${i}" width="${t === 'fot' ? 40 : t === 'ta' ? 36 : c === 'A' || c === 'B' ? 18 : 15}" customWidth="1"/>`
-  })
-  // Hojas con columna de fotos: filas de datos altas para pegar las fotos a mano en Excel
-  const tall = cols.some(([, , t]) => t === 'fot') ? ' ht="120" customHeight="1"' : ''
-  x += `</cols><sheetData><row r="1">${cell('A1', S.n, '4')}</row><row r="2">${cell('A2', S.d)}</row><row r="3" ht="45" customHeight="1">${cols.map(([c, l, t]) => cell(c + '3', l, t === 'c' || t === 'id' ? '2' : '1')).join('')}</row>`
-  rows.forEach((r, i) => {
-    const R = i + 4
-    const o = calc(k, r, camps)
-    // La columna de fotos sale vacía: cada encargado pega las fotos desde su PC
-    x += `<row r="${R}"${tall}>${cols.map(([c, , t]) => cell(c + R, t === 'fot' ? '' : t === 'id' ? recCode(r) : t === 'c' ? o[c] : t === 'n' && num(r[c]) != null ? num(r[c]) : r[c])).join('')}</row>`
-  })
-  return x + '</sheetData></worksheet>'
+const serial = (v) => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(v || ''))
+  return m ? (Date.UTC(+m[1], m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 864e5 : null
 }
 
-export function buildXlsx(D, scope) {
+// Valor que se escribe en una celda de datos: { n: número } | { s: texto } | { f: valor calculado para una fórmula }
+function cellVal(t, v, cv) {
+  if (t === 'c') return cv === '' || cv == null ? null : { f: cv }
+  if (v === '' || v == null) return null
+  if (t === 'n') { const x = num(v); return x == null ? { s: String(v) } : { n: x } }
+  if (t === 'd') { const x = serial(v); return x == null ? { s: String(v) } : { n: x } }
+  return { s: String(v) }
+}
+
+// Reemplaza en el XML de la hoja las celdas indicadas en W ({ "B4": valor }) conservando su estilo
+function fillSheet(xml, W) {
+  return xml.replace(/<c r="([A-Z]+\d+)"([^>]*?)(\/>|>([\s\S]*?)<\/c>)/g, (all, ref, attrs, _e, inner) => {
+    const w = W[ref]
+    if (!w) return all
+    const st = (/ s="\d+"/.exec(attrs) || [''])[0]
+    if (w.f !== undefined) {
+      const f = /<f>[\s\S]*?<\/f>/.exec(inner || '')
+      if (!f) return all
+      return typeof w.f === 'number' ? `<c r="${ref}"${st}>${f[0]}<v>${w.f}</v></c>` : `<c r="${ref}"${st} t="str">${f[0]}<v>${XE(w.f)}</v></c>`
+    }
+    if (w.n !== undefined) return `<c r="${ref}"${st}><v>${w.n}</v></c>`
+    return `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${XE(w.s)}</t></is></c>`
+  })
+}
+
+// Busca el archivo XML de cada hoja por su nombre (workbook.xml + relaciones)
+function sheetFiles(files) {
+  const txt = (n) => new TextDecoder().decode(files.find((f) => f.name === n).data)
+  const rels = Object.fromEntries([...txt('xl/_rels/workbook.xml.rels').matchAll(/<Relationship [^>]*?Id="([^"]+)"[^>]*?Target="([^"]+)"/g)].map((m) => [m[1], m[2]]))
+  const rels2 = Object.fromEntries([...txt('xl/_rels/workbook.xml.rels').matchAll(/<Relationship [^>]*?Target="([^"]+)"[^>]*?Id="([^"]+)"/g)].map((m) => [m[2], m[1]]))
+  const out = {}
+  for (const m of txt('xl/workbook.xml').matchAll(/<sheet [^>]*?name="([^"]+)"[^>]*?r:id="([^"]+)"/g)) {
+    const tg = (rels[m[2]] || rels2[m[2]]).replace(/^\/?(xl\/)?/, '')
+    out[m[1].replace(/&amp;/g, '&')] = 'xl/' + tg
+  }
+  return out
+}
+
+export async function buildXlsx(D, scope) {
   const inS = (c) => scope === 'all' || D.camps[c]?.B === D.enc
   const ord = (c) => D.order.indexOf(c)
+  const res = await fetch(PLANTILLA)
+  if (!res.ok) throw new Error('No se pudo abrir la plantilla del Excel; abre la app con internet una vez')
+  const files = await unzip(await res.arrayBuffer())
+  const paths = sheetFiles(files)
   const sheets = [
-    [DG, D.order.filter(inS).map((c) => withAdmin(c, D.camps[c])), 'DG'],
-    ...SH.map((s) => [s, D.recs[s.k].filter((r) => inS(r.B)).sort((a, b) => ord(a.B) - ord(b.B) || (a._id < b._id ? -1 : 1)), s.k])
+    [DG, D.order.filter(inS).map((c) => withAdmin(c, D.camps[c])), 'DG', 58],
+    ...SH.map((s) => [s, D.recs[s.k].filter((r) => inS(r.B)).sort((a, b) => ord(a.B) - ord(b.B) || (a._id < b._id ? -1 : 1)), s.k, 600])
   ]
-  const ns = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"'
-  const F = [
-    { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
-    { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships ${ns}><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
-    { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${XE(s[0].n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` },
-    { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships ${ns}>${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
-    { name: 'xl/styles.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4A5B"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF7F7F7F"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }
-  ]
-  sheets.forEach(([S, rows, k], i) => F.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(S, rows, k, D.camps) }))
-  return zip(F)
+  const enc = new TextEncoder()
+  for (const [S, rows, k, max] of sheets) {
+    const path = paths[S.n]
+    const f = files.find((x) => x.name === path)
+    if (!f) throw new Error('La plantilla no tiene la hoja ' + S.n)
+    if (rows.length > max) throw new Error(`${S.n}: hay ${rows.length} filas y la plantilla admite ${max}`)
+    const cols = S.cols.filter((c) => c[0] !== '#')
+    const W = {}
+    rows.forEach((r, i) => {
+      const R = i + 4
+      const o = calc(k, r, D.camps)
+      cols.forEach(([c, , t, L]) => {
+        const v = t === 'id' ? recCode(r) : r[c]
+        const w = t === 'id' ? (v ? { s: String(v) } : null) : cellVal(t, v, o[c])
+        if (w) W[L + R] = w
+      })
+    })
+    f.data = enc.encode(fillSheet(new TextDecoder().decode(f.data), W))
+  }
+  return zip(files)
 }
 
 // Paquete completo: Excel + respaldo de datos (para importar en otro equipo). Ya no lleva fotos.
@@ -61,10 +93,10 @@ export async function buildPackage(D, scope, fileBase) {
     recs: Object.fromEntries(Object.entries(D.recs).map(([k, a]) => [k, a.filter((r) => inS(r.B))]))
   }
   const files = [
-    { name: `${fileBase}.xlsx`, data: buildXlsx(D, scope) },
+    { name: `${fileBase}.xlsx`, data: await buildXlsx(D, scope) },
     { name: 'respaldo_datos.json', data: JSON.stringify(sub) }
   ]
-  return { bytes: zip(files) }
+  return { bytes: await zip(files) }
 }
 
 // Importa un paquete .zip (o un respaldo .json antiguo) y lo une con lo que hay en el equipo.
@@ -75,7 +107,7 @@ export async function importPackage(D, file) {
   let I
   if (file.name.toLowerCase().endsWith('.json')) I = JSON.parse(new TextDecoder().decode(buf))
   else {
-    const j = unzip(buf).find((e) => e.name === 'respaldo_datos.json')
+    const j = (await unzip(buf)).find((e) => e.name === 'respaldo_datos.json')
     if (!j) throw new Error('El ZIP no contiene respaldo_datos.json')
     I = JSON.parse(new TextDecoder().decode(j.data))
   }

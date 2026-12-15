@@ -57,5 +57,30 @@ export const SH=[
 ...tail("U","V","W","X","Y")]}];
 export const SHK = Object.fromEntries(SH.map((s) => [s.k, s]))
 export const BADV = { LstSiNo: 1, LstSiNoNA: 1, LstUso: 1, LstEstado: 1, LstAnalisis: 1, LstVent: 1 }
-export const fotCol = (k) => SHK[k].cols.find((x) => x[2] === 'fot')[0]
-export const costCol = (k) => SHK[k].cols[SHK[k].cols.length - 1][0]
+export const fotCol = (k) => SHK[k].allCols.find((x) => x[2] === 'fot')[0]
+export const costCol = (k) => SHK[k].allCols[SHK[k].allCols.length - 1][0]
+
+// ---------- Plantilla oficial CAPEX_DE_CAMPAMENTOS (dic 2026) ----------
+// La app muestra y exporta solo las columnas de esta plantilla, con su letra en el Excel.
+// Las claves internas de cada ficha (letras de CAPEX_nov_2026) NO cambian: así los datos ya guardados
+// en celulares y en la nube siguen sirviendo. Los campos que la plantilla ya no tiene quedan guardados
+// en la ficha pero no se muestran ni se exportan. "PER" es el campo nuevo Personal (columna D de Dormitorios).
+export const XL = {"DG":{"A":"A","C":"B","D":"C","E":"D","F":"E","G":"F","H":"G","I":"H","J":"I","K":"J","L":"K","M":"L","N":"M","O":"N","P":"O","Q":"P","R":"Q","S":"R","T":"S","U":"T","V":"U","W":"V"},
+  "DOR":{"A":"A","B":"B","C":"C","D":"E","E":"F","F":"G","G":"H","H":"I","I":"J","J":"K","K":"L","L":"M","M":"N","N":"O","O":"P","P":"Q","Q":"R","R":"S","S":"T","U":"U","W":"V","X":"W","AB":"X","AD":"Y","AE":"Z","PER":"D"},
+  "COC":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","H":"H","I":"I","J":"J","K":"K","L":"L","M":"M","N":"N","O":"O","P":"P","Q":"Q","R":"R","S":"S","T":"T","U":"U","V":"V","W":"W","X":"X","Y":"Y","Z":"Z","AB":"AA","AC":"AB"},
+  "BOD":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","H":"H","I":"I","J":"J","K":"K","L":"L","M":"M","N":"N","P":"O","Q":"P","R":"Q","S":"R","T":"S","U":"T","V":"U","W":"V","X":"W","Y":"X","Z":"Y","AA":"Z","AB":"AA","AC":"AB","AE":"AC","AF":"AD"},
+  "TAL":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","H":"H","I":"I","J":"J","K":"K","L":"L","M":"M","N":"N","O":"O","P":"P","Q":"Q","R":"R","T":"S","U":"T","X":"U","Y":"V","AA":"W","AB":"X"},
+  "SSH":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","H":"H","I":"I","K":"J","L":"K","M":"L","N":"M","R":"N","U":"O","W":"P","X":"Q"},
+  "AGU":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","H":"H","I":"I","J":"J","N":"K","O":"L","R":"M","S":"N","T":"O","U":"P","V":"Q","X":"R","Y":"S","AA":"T","AB":"U"},
+  "ANE":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","I":"H","K":"I","L":"J","Q":"K","S":"L","T":"M","V":"N","W":"O"}}
+;[['DG', DG], ...SH.map((x) => [x.k, x])].forEach(([k, S]) => {
+  S.allCols = S.cols.slice()
+  if (k === 'DOR') S.allCols.splice(S.allCols.findIndex((c) => c[0] === 'C') + 1, 0, ['PER', 'Personal', 't'])
+  const vis = []
+  S.allCols.forEach((c) => {
+    if (c[0] === '#') vis.push(c)
+    else if (XL[k][c[0]]) vis.push([c[0], c[1], c[2], XL[k][c[0]]])
+  })
+  // Quita títulos de sección que quedaron sin campos
+  S.cols = vis.filter((c, i) => c[0] !== '#' || (vis[i + 1] && vis[i + 1][0] !== '#'))
+})

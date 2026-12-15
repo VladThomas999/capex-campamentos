@@ -1,4 +1,5 @@
-// Réplica de las fórmulas del Excel CAPEX_nov_2026 (columnas grises y hoja Resumen).
+// Réplica de las fórmulas del Excel (columnas grises y hoja Resumen). Usa las claves internas de la ficha;
+// desde dic 2026 siguen las fórmulas de la plantilla CAPEX_DE_CAMPAMENTOS (Art. 35, alertas de bodegas y aguas negras).
 import { P, SH, SHK, costCol } from './schema.js'
 
 // Acepta coma o punto decimal (teclado del celular en español)
@@ -31,7 +32,7 @@ export function calc(k, r, camps) {
       o.N = o.I === '' ? '' : Math.floor(o.I / P.m2Cama)
       o.O = o.N === '' || num(r.M) == null ? '' : Math.max(0, num(r.M) - o.N)
       o.P = num(r.H) == null ? '' : sn(num(r.H) >= P.altDorm)
-      o.AB = N0(o.O) > 0 || o.P === 'No' || r.Q === 'Sí' || r.R === 'No' || r.D === 'Mixto' || r.U === 'No' || r.V === 'No' ? 'No cumple' : 'Cumple'
+      o.AB = N0(o.O) > 0 || o.P === 'No' || r.Q === 'Sí' || r.R === 'No' || r.D === 'Mixto' || r.U === 'No' ? 'No cumple' : 'Cumple'
       return o
     }
     case 'COC': {
@@ -47,7 +48,7 @@ export function calc(k, r, camps) {
     case 'BOD': {
       o.H = area(r.E, r.F)
       const chem = ['Químicos', 'Peróxido de hidrógeno', 'Combustible y lubricantes'].includes(r.C)
-      const KY = ['K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y']
+      const KY = ['K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y']
       o.AC = r.Z === 'Sí' || (chem && ['V', 'W', 'X', 'Y'].some((c) => r[c] === 'No'))
         ? 'Crítico'
         : KY.some((c) => r[c] === 'No') || r.AA === 'Malo' || r.AB === 'Malo' ? 'Con observaciones' : 'Sin observaciones'
@@ -76,9 +77,9 @@ export function calc(k, r, camps) {
       return o
     }
     case 'ANE': {
-      o.T = r.O === 'Sí' || r.K === 'Sí' || r.L === 'Sí' || r.C === 'Descarga directa' || r.C === 'Letrina / pozo ciego'
+      o.T = r.K === 'Sí' || r.L === 'Sí' || r.C === 'Descarga directa' || r.C === 'Letrina / pozo ciego'
         ? 'Crítico'
-        : r.S === 'Malo' || r.Q === 'No' || r.P === 'No' || r.J === 'No' ? 'Con observaciones' : 'Sin observaciones'
+        : r.S === 'Malo' || r.Q === 'No' ? 'Con observaciones' : 'Sin observaciones'
       return o
     }
     default:
@@ -147,7 +148,7 @@ export function recLabel(k, r) {
   const s = SHK[k]
   const t = s.tl ? r[s.tl] : ''
   const m = {
-    DOR: [r.D, r.F && r.G ? `${r.F}×${r.G} m` : ''],
+    DOR: [r.PER, r.D, r.F && r.G ? `${r.F}×${r.G} m` : ''],
     BOD: [r.D, r.I],
     TAL: [r.D],
     SSH: [r.C, `${N0(r.E)} inod. · ${N0(r.I)} duchas`],
