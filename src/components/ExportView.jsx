@@ -9,7 +9,7 @@ import SyncPanel from './SyncPanel.jsx'
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, setInstallEvt, setDialog }) {
-  const [scope, setScope] = useState('mine')
+  const scope = 'all' // siempre se exportan todos los campamentos
   const [busy, setBusy] = useState('')
   const [stats, setStats] = useState({ fotos: 0, mb: null }) // fotos: guardadas por versiones anteriores de la app
   const imp = useRef()
@@ -62,10 +62,6 @@ export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, 
         {!saveOk && <b className="red"> Error al guardar: exporta un paquete ahora.</b>}
       </p>
       {cloud && <SyncPanel cloud={cloud} />}
-      <div className="chips">
-        <button className="chip" aria-pressed={scope === 'mine'} onClick={() => setScope('mine')}>Solo {D.enc}</button>
-        <button className="chip" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>Todos los campamentos</button>
-      </div>
 
       <div className="card">
         <b>Paquete completo (.zip)</b>
