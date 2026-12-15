@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { SH, costCol, recName } from '../lib/schema.js'
-import { calc, resumen, status, recLabel, N0 } from '../lib/calc.js'
+import { calc, resumen, status, recLabel, reasons, N0 } from '../lib/calc.js'
 
 function Kpi({ t, v, bad }) {
   return (
@@ -10,6 +11,7 @@ function Kpi({ t, v, bad }) {
 }
 
 export default function Camp({ D, camp, go, addRecord }) {
+  const [open, setOpen] = useState({}) // fichas con el motivo desplegado
   const dg = D.camps[camp]
   if (!dg) return <p className="m">Campamento no encontrado.</p>
   const o = resumen(camp, D)
@@ -48,13 +50,24 @@ export default function Camp({ D, camp, go, addRecord }) {
               const [cl, tx] = status(s.k, r, D.camps)
               const l = recLabel(s.k, r)
               const cost = N0(r[costCol(s.k)])
+              const why = cl && cl !== 't-g' ? reasons(s.k, r, D.camps) : []
               return (
-                <div className="rec" key={r._id} onClick={() => go({ v: 'ficha', camp, k: s.k, id: r._id })}>
-                  <div>
-                    <b>{recName(r)}</b> {l.t}
-                    <small>{[l.m, cost ? 'USD ' + cost.toLocaleString('es-EC') : ''].filter(Boolean).join(' · ')}</small>
+                <div className="rec-w" key={r._id}>
+                  <div className="rec" onClick={() => go({ v: 'ficha', camp, k: s.k, id: r._id })}>
+                    <div>
+                      <b>{recName(r)}</b> {l.t}
+                      <small>{[l.m, cost ? 'USD ' + cost.toLocaleString('es-EC') : ''].filter(Boolean).join(' · ')}</small>
+                    </div>
+                    {tx && (why.length && cl !== 't-g'
+                      ? <button className="tagbtn" aria-expanded={!!open[r._id]} aria-label={`${tx}: ver por qué`}
+                          onClick={(e) => { e.stopPropagation(); setOpen((o) => ({ ...o, [r._id]: !o[r._id] })) }}>
+                          <span className={'tag ' + cl}>{tx} {open[r._id] ? '▴' : '▾'}</span>
+                        </button>
+                      : <span className={'tag ' + cl}>{tx}</span>)}
                   </div>
-                  {tx && <span className={'tag ' + cl}>{tx}</span>}
+                  {open[r._id] && why.length > 0 && cl !== 't-g' && (
+                    <ul className={'why ' + cl}>{why.map((w, i) => <li key={i}>{w}</li>)}</ul>
+                  )}
                 </div>
               )
             })}

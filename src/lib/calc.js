@@ -97,6 +97,51 @@ export function status(k, r, camps) {
   return ['', '']
 }
 
+// Motivos de la etiqueta (No cumple, Crítico, Con observaciones, No suficiente…): lista de textos cortos
+const dec = (n) => String(Math.round(n * 100) / 100).replace('.', ',')
+export function reasons(k, r, camps) {
+  const S = SHK[k]
+  const o = calc(k, r, camps)
+  const lab = (c) => (S.allCols.find((x) => x[0] === c) || [c, c])[1].replace(/^¿|\?$/g, '')
+  const out = []
+  const si = (c, v, txt) => { if (r[c] === v) out.push(txt || `${lab(c)}: ${v}`) }
+  switch (k) {
+    case 'DOR':
+      if (N0(o.O) > 0) out.push(`Duermen ${num(r.M)} personas y el área (${dec(o.I)} m²) alcanza para ${o.N}: ${o.O === 1 ? 'falta 1 plaza' : `faltan ${o.O} plazas`} (${P.m2Cama} m² por persona)`)
+      if (o.P === 'No') out.push(`Altura ${dec(num(r.H))} m, menor al mínimo de ${dec(P.altDorm)} m`)
+      si('Q', 'Sí', 'Literas de más de 2 niveles')
+      si('R', 'No', 'Separación entre literas menor a 1,5 m')
+      si('D', 'Mixto', 'Dormitorio de uso mixto (hombres y mujeres juntos)')
+      si('U', 'No', 'Paredes no son lisas ni lavables')
+      break
+    case 'COC':
+      if (o.W === 'No') out.push(`Comedor de ${dec(o.R)} m² para ${o.T} comensales: se necesitan ${dec(o.V)} m² (${dec(P.m2Com)} m² por persona)`)
+      if (N0(o.U) > 0) out.push(o.U === 1 ? 'Falta 1 puesto (silla)' : `Faltan ${o.U} puestos (sillas)`)
+      break
+    case 'BOD': {
+      si('Z', 'Sí', 'Químicos o peróxido junto a balanceado o combustibles')
+      const chem = ['Químicos', 'Peróxido de hidrógeno', 'Combustible y lubricantes'].includes(r.C)
+      ;['K', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y'].forEach((c) => {
+        if (r[c] === 'No') out.push(`Sin ${lab(c).charAt(0).toLowerCase() + lab(c).slice(1)}${chem && ['V', 'W', 'X', 'Y'].includes(c) ? ' (obligatorio en esta bodega)' : ''}`)
+      })
+      si('AA', 'Malo'); si('AB', 'Malo')
+      break
+    }
+    case 'ANE':
+      si('K', 'Sí', 'Hay olores o afloramiento')
+      si('L', 'Sí', 'Hay fugas o rebose')
+      if (r.C === 'Descarga directa' || r.C === 'Letrina / pozo ciego') out.push(`Tipo de sistema: ${r.C}`)
+      si('Q', 'No', 'Tapas y registros en mal estado')
+      si('S', 'Malo')
+      break
+    default: {
+      const v = o[S.st] ?? r[S.st]
+      if (v === 'Malo' || v === 'No') out.push(`${lab(S.st)}: ${v}`)
+    }
+  }
+  return out
+}
+
 // Tabla Art. 40 (servicios higiénicos por sexo)
 const TL = [1, 11, 21, 31, 41, 51, 61, 71, 81, 91]
 const TI = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6]
