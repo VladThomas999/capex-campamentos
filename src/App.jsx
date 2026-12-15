@@ -294,7 +294,7 @@ export default function App() {
   let body
   let sub = 'Campamentos · Naturisa SSO'
   if (v.v === 'inicio') {
-    sub = 'Campamentos · ' + (D.all ? 'todos' : D.enc)
+    sub = 'Campamentos'
     body = <Home D={D} mutate={mutate} go={go} toast={toast} installEvt={installEvt} setInstallEvt={setInstallEvt}
       onAddCamp={() => setDialog({ type: 'ask', text: 'Nombre del nuevo campamento', yes: 'Agregar', onYes: (name) => {
         setDialog(null)

@@ -37,6 +37,7 @@ h3 { font-size: 17px; margin: 22px 0 8px; color: var(--pri2) }
 .camp .tag { color: #fff }
 .ring { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: conic-gradient(var(--acc) calc(var(--p) * 1%), var(--calc) 0) }
 .ring i { font-style: normal; background: var(--card); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center }
+.buscar { margin: 8px 0 12px }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 }
 .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; min-height: 40px; padding: 0 14px; font: 600 15px system-ui; cursor: pointer }
 .chip[aria-pressed='true'] { background: var(--pri); color: #fff; border-color: var(--pri) }

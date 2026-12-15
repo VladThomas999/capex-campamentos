@@ -1,10 +1,16 @@
-import { ENC } from '../lib/schema.js'
+import { useState } from 'react'
 import { calc, resumen, N0 } from '../lib/calc.js'
 import { fmtD } from '../lib/files.js'
 import InstallHint from './InstallHint.jsx'
 
-export default function Home({ D, mutate, go, onAddCamp, installEvt, setInstallEvt }) {
-  const cs = D.order.filter((c) => D.camps[c] && (D.all || D.camps[c].B === D.enc))
+// Quita tildes y pasa a minúsculas para buscar sin importar cómo se escriba (ej. "peñafiel" = "PENAFIEL")
+const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+
+export default function Home({ D, go, onAddCamp, installEvt, setInstallEvt }) {
+  const [q, setQ] = useState('')
+  // Todos los campamentos, en orden alfabético (ya no se filtra por encargado)
+  const all = D.order.filter((c) => D.camps[c]).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
+  const cs = q.trim() ? all.filter((c) => norm(c).includes(norm(q))) : all
   return (
     <>
       <div className="hero">
@@ -13,12 +19,8 @@ export default function Home({ D, mutate, go, onAddCamp, installEvt, setInstallE
       <h2>Campamentos a levantar</h2>
       <p className="m">Los datos se guardan en este equipo y funcionan sin internet. Exporta al terminar cada visita.</p>
       <InstallHint installEvt={installEvt} setInstallEvt={setInstallEvt} compact />
-      <div className="chips">
-        {ENC.map((e) => (
-          <button key={e} className="chip" aria-pressed={!D.all && D.enc === e} onClick={() => mutate((n) => { n.enc = e; n.all = false })}>{e}</button>
-        ))}
-        <button className="chip" aria-pressed={D.all} onClick={() => mutate((n) => { n.all = !n.all })}>Todos</button>
-      </div>
+      <input type="search" className="buscar" placeholder="Buscar campamento…" aria-label="Buscar campamento" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
+      {q.trim() && !cs.length && <p className="m">Ningún campamento coincide con «{q.trim()}».</p>}
       {cs.map((c) => {
         const dg = D.camps[c]
         const o = resumen(c, D)
