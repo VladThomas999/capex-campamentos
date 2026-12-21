@@ -98,8 +98,6 @@ export default function PlanosView({ D, camp, go }) {
             <div className="kpi">Planos<b>{planos.length}</b></div>
             <div className="kpi">Espacios<b>{nEsp}</b></div>
             <div className="kpi">Cuartos / subdivisiones<b>{nCua}</b></div>
-            <div className={'kpi' + (duermen > aforoT ? ' bad' : '')}>Personas que duermen<b>{duermen}</b></div>
-            <div className="kpi">Aforo según norma (4 m²/pers.)<b>{aforoT}</b></div>
           </div>
 
           <div className="pl-grid">
@@ -128,18 +126,17 @@ export default function PlanosView({ D, camp, go }) {
           <div className="tv-wrap pl-tab">
             <table className="xl">
               <thead>
-                <tr><th>N°</th><th>Espacio</th><th>X (m)</th><th>Y (m)</th><th>Área m²</th><th>Alt. m</th><th>Techo</th><th>Duermen</th><th>Aforo</th><th>Art. 35</th></tr>
+                <tr><th>N°</th><th>Espacio</th><th>X (m)</th><th>Y (m)</th><th>Área m²</th><th>Alt. m</th><th>Techo</th></tr>
               </thead>
               <tbody>
                 {planos.map((p) => [
-                  <tr key={p.id + 'h'} className="pl-blq"><td colSpan={10}>{p.titulo} <small>· Lámina {p.lamina}</small></td></tr>,
+                  <tr key={p.id + 'h'} className="pl-blq"><td colSpan={7}>{p.titulo} <small>· Lámina {p.lamina}</small></td></tr>,
                   ...p.espacios.flatMap((e) => [
                     <tr key={p.id + e.n}>
                       <td>{e.n}</td><td><b>{e.esp}</b></td><td className="num">{f2(e.x)}</td><td className="num">{f2(e.y)}</td>
                       <td className="num"><b>{f2(e.area)}</b></td>
                       <td className={'num' + (esDorm(e.esp) && e.alt != null && e.alt < P.altDorm ? ' bad' : '')}>{f2(e.alt)}</td>
                       <td title={TECHO[e.techo]}>{e.techo}</td>
-                      <Occ o={occ(e)} />
                     </tr>,
                     ...(e.sub || []).map((s) => (
                       <tr key={p.id + s.n} className="pl-sub">
@@ -147,17 +144,16 @@ export default function PlanosView({ D, camp, go }) {
                         <td className="num">{f2(s.area)}</td>
                         <td className={'num' + (esDorm(s.esp) && s.alt != null && s.alt < P.altDorm ? ' bad' : '')}>{f2(s.alt)}</td>
                         <td title={TECHO[s.techo]}>{s.techo}</td>
-                        <Occ o={occ(s)} />
                       </tr>
                     ))
                   ]),
-                  <tr key={p.id + 't'} className="pl-sum"><td colSpan={4}>Subtotal {p.titulo.replace('Planta · ', '')}</td><td className="num">{f2(areaPlano(p))}</td><td colSpan={2}></td><td className="num">{p.espacios.flatMap((e) => (e.sub ? e.sub : [e])).reduce((a, e) => a + ((occ(e) || {}).m || 0), 0) || ''}</td><td colSpan={2}></td></tr>
+                  <tr key={p.id + 't'} className="pl-sum"><td colSpan={4}>Subtotal {p.titulo.replace('Planta · ', '')}</td><td className="num">{f2(areaPlano(p))}</td><td colSpan={2}></td></tr>
                 ])}
-                <tr className="pl-tot"><td colSpan={4}>TOTAL {camp}</td><td className="num">{f2(total)}</td><td colSpan={2}></td><td className="num">{duermen || ''}</td><td className="num">{aforoT || ''}</td><td></td></tr>
+                <tr className="pl-tot"><td colSpan={4}>TOTAL {camp}</td><td className="num">{f2(total)}</td><td colSpan={2}></td></tr>
               </tbody>
             </table>
           </div>
-          <p className="note">Medidas tomadas de los planos (cotas en metros, dibujo sin escala). Techo: CR con cielo raso · SC sin cielo raso · CP cubierta propia · AD al descubierto. El total suma los espacios principales; los cuartos ya están dentro de su espacio. Duermen, Aforo y Art. 35 vienen de la ficha de Dormitorios de cada cuarto y se actualizan solos.</p>
+          <p className="note">Medidas tomadas de los planos (cotas en metros, dibujo sin escala). Techo: CR con cielo raso · SC sin cielo raso · CP cubierta propia · AD al descubierto. El total suma los espacios principales; los cuartos ya están dentro de su espacio.</p>
         </>
       )}
       {i != null && <Visor planos={planos} i={i} setI={setI} />}
