@@ -35,7 +35,7 @@ export const PLANOS = {
         { n: '1', esp: 'Estructura principal', x: 8.80, y: 26.97, area: 237.34, alt: 2.5, techo: 'CR', sub: [
           { n: '1.1', esp: 'Oficina Adm', x: 8.80, y: 3.92, area: 34.50, alt: 2.5, techo: 'CR' },
           { n: '1.2', esp: 'Cuarto Biólogos', ficha: 'DOR-BIOREY-B2-BIO', x: 8.80, y: 5.50, area: 48.40, alt: 2.5, techo: 'CR' },
-          { n: '1.3', esp: 'Cocina', ficha: 'COC-BIOREY-B2', x: 8.80, y: 14.90, area: 131.12, alt: 2.5, techo: 'CR' },
+          { n: '1.3', esp: 'Cocina y comedor', ficha: 'COC-BIOREY-B2', x: 8.80, y: 14.90, area: 131.12, alt: 2.5, techo: 'CR' },
           { n: '1.4', esp: 'Cuarto de cocineros', ficha: 'DOR-BIOREY-B2-COC', x: 8.80, y: 2.65, area: 23.32, alt: 2.5, techo: 'CR' }
         ] }
       ]
