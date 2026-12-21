@@ -30,7 +30,7 @@ export const PLANOS = {
       ]
     },
     {
-      id: 'B2', titulo: 'Planta · Bloque 2', lamina: '02 / 02', fecha: '21/12/2026', img: '/planos/BIOREY/bloque2',
+      id: 'B2', titulo: 'Planta · Bloque 2', lamina: '02 / 03', fecha: '21/12/2026', img: '/planos/BIOREY/bloque2',
       espacios: [
         { n: '1', esp: 'Estructura principal', x: 8.80, y: 26.97, area: 237.34, alt: 2.5, techo: 'CR', sub: [
           { n: '1.1', esp: 'Oficina Adm', x: 8.80, y: 3.92, area: 34.50, alt: 2.5, techo: 'CR' },
