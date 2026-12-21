@@ -110,6 +110,7 @@ export default function PlanosView({ D, camp, go }) {
                 <span className="pl-info">
                   <b>{p.titulo}</b>
                   <small>Lámina {p.lamina} · {p.fecha}</small>
+                  {p.nota && <small className="pl-nota">{p.nota}</small>}
                   <span className="pl-area">{m2(areaPlano(p))}</span>
                 </span>
               </button>
