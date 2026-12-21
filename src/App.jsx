@@ -5,6 +5,7 @@ import Home from './components/Home.jsx'
 import Camp from './components/Camp.jsx'
 import FormView from './components/FormView.jsx'
 import ExportView from './components/ExportView.jsx'
+import TableView from './components/TableView.jsx'
 import Picker from './components/Picker.jsx'
 import { Confirm, Ask } from './components/Dialogs.jsx'
 import Login from './components/Login.jsx'
@@ -317,8 +318,11 @@ export default function App() {
       ? <FormView D={D} k={v.k} r={r} id={r._id} update={updateRec} toast={toast} onDone={back} setDialog={setDialog}
           onCopy={() => copyFrom(v.k, r._id)} onDup={() => duplicate(v.k, r._id)} onDelete={() => delRecord(v.k, r._id)} />
       : <p className="m">Esta ficha ya no existe.</p>
-  } else if (v.v === 'exportar') {
-    sub = 'Exportar y respaldar'
+  } else if (v.v === 'tabla') {
+    sub = 'Ver tabla · solo lectura'
+    body = <TableView D={D} toast={toast} />
+  } else if (v.v === 'exportar' || v.v === 'importar') {
+    sub = 'Importar datos'
     body = <ExportView cloud={cloud} D={D} setD={setD} toast={toast} saveOk={saveOk} installEvt={installEvt} setInstallEvt={setInstallEvt} setDialog={setDialog} />
   }
 
@@ -327,12 +331,13 @@ export default function App() {
       <header>
         {v.v !== 'inicio' ? <button className="hb" aria-label="Volver" onClick={back}>←</button> : <span className="brand"><img src="/logo-mark.png" alt="Logo Recolección de datos" /></span>}
         <h1>Levantamiento CAPEX<small>{!session && v.v === 'inicio' ? 'Sin cuenta: no se sube a la nube' : sub}</small></h1>
-        {session && <button className={'sb ' + sl.cls} title={sl.txt} aria-label={'Sincronización: ' + sl.txt} onClick={() => { cleanup(); go({ v: 'exportar' }) }}>{sl.cls === 'ok' ? '✓' : sl.cls === 'run' ? '↻' : cloud.pending ? cloud.pending : '!'}</button>}
-        {v.v !== 'exportar' && <button className="hb" onClick={() => { cleanup(); go({ v: 'exportar' }) }}>Exportar</button>}
+        {session && <button className={'sb ' + sl.cls} title={sl.txt} aria-label={'Sincronización: ' + sl.txt} onClick={() => { cleanup(); go({ v: 'importar' }) }}>{sl.cls === 'ok' ? '✓' : sl.cls === 'run' ? '↻' : cloud.pending ? cloud.pending : '!'}</button>}
+        {v.v !== 'tabla' && <button className="hb" aria-label="Ver tabla" title="Ver tabla" onClick={() => { cleanup(); go({ v: 'tabla' }) }}><span className="l">Ver tabla</span><span className="s">Tabla</span></button>}
+        {v.v !== 'importar' && v.v !== 'exportar' && <button className="hb" aria-label="Importar datos" title="Importar datos" onClick={() => { cleanup(); go({ v: 'importar' }) }}><span className="l">Importar datos</span><span className="s">Importar</span></button>}
         {!session && <button className="hb in" aria-label="Iniciar sesión" title="Iniciar sesión" onClick={() => setAskLogin(true)}><span className="l">Iniciar sesión</span><span className="s">Entrar</span></button>}
         {session && <button className="hb out" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout}><span className="l">Cerrar sesión</span><span className="s">Salir</span></button>}
       </header>
-      <main>{body}</main>
+      <main className={v.v === 'tabla' ? 'wide' : ''}>{body}</main>
       {toastMsg && <div className="toast" role="status">{toastMsg}</div>}
       {dialog && dialog.type === 'pick' && <Picker D={D} {...dialog} onClose={() => setDialog(null)} />}
       {dialog && dialog.type === 'confirm' && <Confirm {...dialog} onClose={() => setDialog(null)} />}

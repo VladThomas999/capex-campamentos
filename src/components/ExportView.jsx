@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { SH } from '../lib/schema.js'
-import { buildXlsx, buildPackage, importPackage } from '../lib/exporter.js'
+import { buildPackage, importPackage } from '../lib/exporter.js'
 import { countPhotos, clearPhotos, usage } from '../lib/storage.js'
 import { deliver, today, fmtMB } from '../lib/files.js'
 import InstallHint from './InstallHint.jsx'
 import SyncPanel from './SyncPanel.jsx'
-
-const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, setInstallEvt, setDialog }) {
   const scope = 'all' // siempre se exportan todos los campamentos
@@ -24,14 +22,10 @@ export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, 
     setBusy(label)
     try { await fn() } catch (e) { toast('Error: ' + (e && e.message ? e.message : 'no se pudo completar')) } finally { setBusy('') }
   }
-  const excel = () => run('xlsx', async () => {
-    const r = await deliver(base + '.xlsx', await buildXlsx(D, scope), XLSX)
-    if (r !== 'cancelled') toast('Excel listo')
-  })
   const paquete = () => run('zip', async () => {
     const { bytes } = await buildPackage(D, scope, base)
     const r = await deliver(base + '.zip', bytes, 'application/zip')
-    if (r !== 'cancelled') toast('Paquete listo: Excel + respaldo')
+    if (r !== 'cancelled') toast('Respaldo listo')
   })
   const onImport = (f) => run('imp', async () => {
     if (!f) return
@@ -56,30 +50,25 @@ export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, 
 
   return (
     <>
-      <h2>Exportar y respaldar</h2>
+      <h2>Importar datos</h2>
       <p className="m">
-        {n} fichas guardadas en este equipo{stats.mb != null ? ` (${fmtMB(stats.mb)} usados)` : ''}.
-        {!saveOk && <b className="red"> Error al guardar: exporta un paquete ahora.</b>}
+        Aquí se consolida la información: sincronización con la nube, unir archivos de otros encargados y respaldos.
+        {' '}{n} fichas guardadas en este equipo{stats.mb != null ? ` (${fmtMB(stats.mb)} usados)` : ''}.
+        {!saveOk && <b className="red"> Error al guardar: descarga un respaldo ahora.</b>}
       </p>
       {cloud && <SyncPanel cloud={cloud} />}
 
       <div className="card">
-        <b>Paquete completo (.zip)</b>
-        <p className="m">Recomendado al terminar cada visita. Incluye el Excel y un respaldo de datos para importar en otro equipo.</p>
-        <button className="btn acc wide" disabled={!!busy} onClick={paquete}>{busy === 'zip' ? 'Preparando…' : 'Descargar paquete'}</button>
-      </div>
-
-      <div className="card">
-        <b>Solo Excel (.xlsx)</b>
-        <p className="m">Sale en la plantilla oficial CAPEX_DE_CAMPAMENTOS: mismas hojas, columnas, listas desplegables y fórmulas, con la hoja Resumen calculada. Los datos empiezan en la fila 4.</p>
-        <button className="btn wide" disabled={!!busy} onClick={excel}>{busy === 'xlsx' ? 'Preparando…' : 'Descargar Excel'}</button>
-      </div>
-
-      <div className="card">
         <b>Importar / unir datos</b>
-        <p className="m">Carga un paquete .zip exportado por esta app (tuyo o de otro encargado). De cada ficha se conserva la versión más reciente. Si el paquete es antiguo y trae fotos, se ignoran.</p>
-        <button className="btn ghost wide" disabled={!!busy} onClick={() => imp.current.click()}>{busy === 'imp' ? 'Importando…' : 'Elegir archivo .zip'}</button>
+        <p className="m">Carga un archivo .json o un paquete .zip (tuyo, de otro encargado o preparado desde un Excel). De cada ficha se conserva la versión más reciente; no se borra nada de lo que ya tienes.</p>
+        <button className="btn acc wide" disabled={!!busy} onClick={() => imp.current.click()}>{busy === 'imp' ? 'Importando…' : 'Elegir archivo para importar'}</button>
         <input ref={imp} type="file" accept=".zip,.json,application/zip,application/json" hidden onChange={(e) => onImport(e.target.files[0])} />
+      </div>
+
+      <div className="card">
+        <b>Respaldo completo (.zip)</b>
+        <p className="m">Copia de seguridad de todo lo que hay en este equipo: incluye el Excel y un respaldo de datos para importar en otro equipo. El Excel solo se descarga desde <b>Ver tabla</b>.</p>
+        <button className="btn ghost wide" disabled={!!busy} onClick={paquete}>{busy === 'zip' ? 'Preparando…' : 'Descargar respaldo'}</button>
       </div>
 
       {stats.fotos > 0 && (
@@ -91,8 +80,8 @@ export default function ExportView({ cloud, D, setD, toast, saveOk, installEvt, 
       )}
 
       <InstallHint installEvt={installEvt} setInstallEvt={setInstallEvt} />
-      <p className="note">Los datos viven solo en este equipo hasta que los exportes. No borres los datos del navegador ni desinstales la app sin descargar antes el paquete.</p>
-      <p className="ver">Versión beta 0.3 · funciona sin internet</p>
+      <p className="note">Sin sesión iniciada, los datos viven solo en este equipo. No borres los datos del navegador ni desinstales la app sin descargar antes un respaldo.</p>
+      <p className="ver">Versión beta 0.6 · funciona sin internet</p>
     </>
   )
 }

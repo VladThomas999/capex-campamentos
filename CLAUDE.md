@@ -39,7 +39,7 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 | `src/lib/zip.js` | Crear/leer ZIP sin librerías |
 | `src/lib/files.js` | Compartir/descargar archivos, formatos de fecha y tamaño |
 | `src/App.jsx` | Estado, navegación, crear/copiar/duplicar/eliminar fichas |
-| `src/components/` | Pantallas: Home, Camp, FormView, Picker, ExportView, InstallHint, Dialogs |
+| `src/components/` | Pantallas: Home, Camp, FormView, Picker, TableView ("Ver tabla": hojas del Excel en solo lectura + descargar Excel de todos los campamentos), ExportView ("Importar datos": sincronización, importar/unir .json o .zip, respaldo .zip), InstallHint, Dialogs |
 | `src/styles.css` | Estilos |
 
 ## Reglas que no se deben romper

@@ -117,9 +117,39 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px s
 .login h2 { margin-top: 0 }
 .err { color: var(--red); font-weight: 600; margin: 10px 0 0 }
 .hb.out { background: rgba(198, 40, 40, .9) }
-.hb.out .s { display: none }
+.hb .s { display: none }
 .hb.in { background: #2CA8DC }
-.hb.in .s { display: none }
-@media (max-width: 480px) { .hb.out .l, .hb.in .l { display: none } .hb.out .s, .hb.in .s { display: inline } header { gap: 6px } .hb { padding: 0 10px } }
+@media (max-width: 640px) { .hb .l { display: none } .hb .s { display: inline } header { gap: 6px } .hb { padding: 0 10px } }
 header h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 @media (max-width: 480px) { header h1 { font-size: 16px } .sb { min-width: 40px; padding: 0 8px } }
+
+/* ---------- Ver tabla (solo lectura) ---------- */
+main.wide { max-width: 1400px }
+.tv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px }
+.btn.dl { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px }
+.btn.dl span { font-size: 20px; line-height: 1 }
+.tv-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: thin }
+.tv-tabs .chip { flex: none; white-space: nowrap }
+.tv-n { display: inline-block; min-width: 22px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--calc); color: var(--ink); font-size: 13px }
+.chip[aria-pressed='true'] .tv-n { background: rgba(255, 255, 255, .25); color: #fff }
+.tv-filter { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; font-weight: 600 }
+.tv-filter span { flex: none }
+.tv-filter select { flex: 1; min-width: 0 }
+.tv-filter select { min-height: 44px; font-size: 16px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--card); color: var(--ink); max-width: 70vw }
+.tv-count { margin: 4px 0 8px }
+.tv-wrap { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: 12px; background: var(--card) }
+table.xl { border-collapse: separate; border-spacing: 0; font-size: 15px; min-width: 100% }
+table.xl th, table.xl td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis }
+table.xl th { position: sticky; top: 0; z-index: 2; background: var(--pri); color: #fff; font-size: 14px; white-space: normal; min-width: 90px; vertical-align: bottom; line-height: 1.25 }
+table.xl th.calc { background: #4d6577 }
+table.xl th i { display: block; font-style: normal; font-size: 12px; opacity: .75 }
+table.xl th:first-child, table.xl td:first-child { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--line) }
+table.xl th:first-child { z-index: 3 }
+table.xl td:first-child { background: var(--card); font-weight: 600 }
+table.xl td.calc { background: var(--calc) }
+table.xl td.num { text-align: right; font-variant-numeric: tabular-nums }
+table.xl td.bad { color: var(--red); font-weight: 700 }
+table.xl td.good { color: #1b7a3d; font-weight: 600 }
+table.xl tbody tr:nth-child(even) td:not(.calc) { background: light-dark(#f7fafd, #0f1f2c) }
+table.xl tbody tr:nth-child(even) td:first-child { background: light-dark(#f7fafd, #0f1f2c) }
+table.xl td.empty { white-space: normal; color: var(--mut); text-align: center; padding: 24px }
