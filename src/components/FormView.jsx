@@ -65,15 +65,13 @@ export default function FormView({ D, k, r, id, update, toast, onDone, onCopy, o
     const fid = 'f_' + c
     // Administrador del campamento: fijo (solo lectura) si el campamento está en la lista ADMIN
     const adm = k === 'DG' && c === 'D' && ADMIN[id]
-    // ID de la ficha: lo escribe el usuario. Avisa si otra ficha de la misma hoja ya usa ese código.
+    // ID de la ficha: se genera solo (abreviatura del campamento – área – número)
     if (t === 'id') {
-      const code = recCode(r)
-      const dup = code.trim() && D.recs[k].some((x) => x._id !== r._id && recCode(x).trim().toUpperCase() === code.trim().toUpperCase())
       return (
         <div className="f" key={c}>
-          <label className="lbl" htmlFor={fid}>{l}</label>
-          <input id={fid} value={code} placeholder="Escribe el código de la ficha" autoComplete="off" onChange={(e) => set(c, e.target.value)} />
-          {dup && <div className="gpsinfo"><span className="warn">Otra ficha de esta hoja ya usa el código {code.trim()}</span></div>}
+          <span className="lbl">{l} <small className="mut n">· automático</small></span>
+          <div className="calc idv">{recCode(r)}</div>
+          <div className="gpsinfo"><span className="mut">Abreviatura del campamento – área – número. Se asigna solo.</span></div>
         </div>
       )
     }

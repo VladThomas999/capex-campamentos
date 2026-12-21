@@ -2,7 +2,7 @@
 // mismas hojas (Instrucciones, Resumen, Parámetros, Listas), fórmulas, listas desplegables y formato.
 // La app solo escribe los datos desde la fila 4; las columnas grises conservan su fórmula y Excel
 // las recalcula al abrir (también se deja el valor calculado para que se vea en vistas previas).
-import { DG, SH, withAdmin, recCode } from './schema.js'
+import { DG, SH, withAdmin, recCode, recOrder, refreshCodes } from './schema.js'
 import { calc, num } from './calc.js'
 import { zip, unzip } from './zip.js'
 
@@ -52,6 +52,7 @@ function sheetFiles(files) {
 }
 
 export async function buildXlsx(D, scope) {
+  refreshCodes(D)
   const inS = (c) => scope === 'all' || D.camps[c]?.B === D.enc
   const ord = (c) => D.order.indexOf(c)
   const res = await fetch(PLANTILLA)
@@ -60,7 +61,7 @@ export async function buildXlsx(D, scope) {
   const paths = sheetFiles(files)
   const sheets = [
     [DG, D.order.filter(inS).map((c) => withAdmin(c, D.camps[c])), 'DG', 58],
-    ...SH.map((s) => [s, D.recs[s.k].filter((r) => inS(r.B)).sort((a, b) => ord(a.B) - ord(b.B) || (a._id < b._id ? -1 : 1)), s.k, 600])
+    ...SH.map((s) => [s, D.recs[s.k].filter((r) => inS(r.B)).sort((a, b) => ord(a.B) - ord(b.B) || recOrder(a, b)), s.k, 600])
   ]
   const enc = new TextEncoder()
   for (const [S, rows, k, max] of sheets) {
@@ -75,7 +76,7 @@ export async function buildXlsx(D, scope) {
       const o = calc(k, r, D.camps)
       cols.forEach(([c, , t, L]) => {
         const v = t === 'id' ? recCode(r) : r[c]
-        const w = t === 'id' ? (v ? { s: String(v) } : null) : cellVal(t, v, o[c])
+        const w = t === 'id' ? { f: String(v) } : cellVal(t, v, o[c]) // ID: se conserva la fórmula del Excel con su valor
         if (w) W[L + R] = w
       })
     })

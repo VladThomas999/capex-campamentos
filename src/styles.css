@@ -193,3 +193,5 @@ table.xl tr.pl-tot td { background: var(--acc) !important; color: var(--acc-ink)
 .hb.ic { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 44px; flex: none }
 .hb.ic .dot { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font: 700 11px/16px system-ui; font-style: normal; color: #fff; background: #c98200; border: 2px solid #15558a; box-sizing: content-box }
 .hb.ic .dot.bad { background: var(--red) } .hb.ic .dot.run { background: var(--acc) }
+
+.calc.idv { font-weight: 800; letter-spacing: .5px; color: var(--pri2) }

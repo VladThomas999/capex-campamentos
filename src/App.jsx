@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CAMPS, EXCLUIDOS, withAdmin, SH, SHK, fotCol, recName } from './lib/schema.js'
+import { CAMPS, EXCLUIDOS, withAdmin, SH, SHK, fotCol, recName, refreshCodes } from './lib/schema.js'
 import { loadState, saveState, askPersist, delPhotosOf } from './lib/storage.js'
 import Home from './components/Home.jsx'
 import Camp from './components/Camp.jsx'
@@ -215,7 +215,7 @@ export default function App() {
     return `${k}-${ini}${String(n.seq[sk]).padStart(3, '0')}`
   }
   const copyInto = (k, src, dst) => {
-    const skip = new Set(['_id', '_u', 'A', 'B', fotCol(k)])
+    const skip = new Set(['_id', '_u', '_o', 'A', 'B', fotCol(k)])
     Object.keys(dst).forEach((c) => { if (!skip.has(c)) delete dst[c] })
     Object.entries(src).forEach(([c, v]) => { if (!skip.has(c)) dst[c] = v })
     dst._u = Date.now()
@@ -229,7 +229,7 @@ export default function App() {
       if (i >= 0 && isEmptyRec(a[i])) a.splice(i, 1)
     }
     const id = newId(n, k, c)
-    const r = { _id: id, A: '', B: c, _u: Date.now() } // A: código que escribe el usuario (empieza vacío)
+    const r = { _id: id, B: c, _u: Date.now(), _o: Date.now() } // el ID visible se genera solo (recCode)
     if (src) copyInto(k, src, r)
     n.recs[k].push(r)
     setD(n)
@@ -275,6 +275,7 @@ export default function App() {
   } })
 
   if (!D) return <div className="loading">Cargando…</div>
+  refreshCodes(D) // IDs automáticos de las fichas (BF-DOR-01…)
 
   // Crear contraseña (desde el enlace de invitación o recuperación)
   if (pwSession) {

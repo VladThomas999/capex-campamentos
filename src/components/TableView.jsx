@@ -2,7 +2,7 @@
 // con los mismos encabezados y letras de columna. Nada se edita aquí: los datos
 // salen del levantamiento. Arriba, el botón para descargar el Excel.
 import { useMemo, useState } from 'react'
-import { DG, SH, EXCLUIDOS, withAdmin, recCode } from '../lib/schema.js'
+import { DG, SH, EXCLUIDOS, withAdmin, recCode, recOrder } from '../lib/schema.js'
 import { calc } from '../lib/calc.js'
 import { buildXlsx } from '../lib/exporter.js'
 import { deliver, today } from '../lib/files.js'
@@ -34,7 +34,7 @@ export default function TableView({ D, toast }) {
   const rows = useMemo(() => {
     if (hoja === 'DG') return camps.filter((c) => !camp || c === camp).map((c) => withAdmin(c, D.camps[c]))
     return D.recs[hoja].filter((r) => (!camp || r.B === camp))
-      .sort((a, b) => ord(a.B) - ord(b.B) || (recCode(a) < recCode(b) ? -1 : 1))
+      .sort((a, b) => ord(a.B) - ord(b.B) || recOrder(a, b))
   }, [D, hoja, camp])
 
   const excel = async () => {

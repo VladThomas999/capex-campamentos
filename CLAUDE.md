@@ -11,7 +11,7 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 
 - Publicada en **https://capex-campamentos.vercel.app** (Vercel, plan Hobby gratis).
 - Repositorio: **VladThomas999/capex-campamentos** (privado). Cada push a `main` lo publica Vercel automáticamente en 1–2 minutos.
-- Plantilla oficial desde `capex-v0.5.0-beta`: **CAPEX_DE_CAMPAMENTOS** (`public/plantilla_capex.xlsx`). La app muestra y exporta solo sus columnas, con su misma letra (mapa `XL` en `schema.js`).
+- Plantilla oficial desde `capex-v0.5.0-beta` (actualizada en `capex-v0.8.0-beta` con el archivo CAPEX_ACTUALIZADO: IDs por campamento y abreviaturas `LstAbrev`/`LstAbrevCamp`): **CAPEX_DE_CAMPAMENTOS** (`public/plantilla_capex.xlsx`). La app muestra y exporta solo sus columnas, con su misma letra (mapa `XL` en `schema.js`).
   - Las **claves internas** de cada ficha siguen siendo las letras de la plantilla anterior CAPEX_nov_2026 (no cambian, así los datos guardados siguen sirviendo). `S.cols` = columnas visibles `[clave, etiqueta, tipo, letraExcel]`; `S.allCols` = todas, incluidas las ocultas. Campos que la plantilla ya no tiene quedan guardados pero no se muestran ni exportan.
   - Campo nuevo **Personal** en Dormitorios: clave interna `PER`, columna D del Excel.
   - Exportar = abrir la plantilla, escribir los datos desde la fila 4 (conserva fórmulas, Resumen, listas y formato; Excel recalcula al abrir). La plantilla está extendida a 600 filas por hoja (Datos generales: 58) y guardada sin compresión para que la app la lea; si se cambia la plantilla, regenerarla igual.
@@ -46,11 +46,11 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 ## Reglas que no se deben romper
 - **Compatibilidad de datos:** los encargados ya tienen datos guardados en sus celulares. No cambies las letras de columna ni los nombres de las claves en `schema.js`, ni la estructura del estado (`camps`, `recs`, `seq`, `order`) o de IndexedDB, sin una migración.
 - **Excel exportado:** se genera llenando `public/plantilla_capex.xlsx` (título fila 1, descripción fila 2, encabezados fila 3, datos desde fila 4). No cambiar letras: si cambia la plantilla, actualizar el mapa `XL`.
-- **IDs de ficha (desde `capex-v0.4.3-beta`):** cada ficha tiene dos códigos.
-  - `_id` interno `PREFIJO-InicialNNN` (p. ej. `DOR-D001`): lo genera la app, es fijo y **no se muestra**; es la clave para sincronizar con la nube, unir paquetes y navegar. No cambiarlo nunca.
-  - Campo `A` ("ID", columna A del Excel): lo **escribe el usuario**; las fichas nuevas empiezan vacías. Las fichas creadas antes no tienen `A` y muestran su `_id` (se conserva su código). Usar siempre `recCode(r)` / `recName(r)` de `schema.js` para mostrarlo o exportarlo. Si se repite en la misma hoja, solo se avisa.
+- **IDs de ficha (desde `capex-v0.8.0-beta`):** cada ficha tiene dos códigos.
+  - `_id` interno (p. ej. `DOR-D001`, `DOR-XL001`, `DOR-MG-01`): fijo y **no se muestra**; es la clave para sincronizar con la nube, unir paquetes y navegar. No cambiarlo nunca. Al importar datos de un Excel, reutilizar el `_id` de la ficha que ya existe (mismo campamento, hoja y orden) para no duplicar.
+  - ID visible **automático** `[Abreviatura campamento]-[Área]-[NN]` (p. ej. `BF-DOR-05`), igual a la fórmula de la columna A del Excel: correlativo por campamento y hoja, empieza en 01. Lo calcula `refreshCodes(D)` / `recCode(r)` en `schema.js`; abreviaturas en `ABREV` (hoja Listas, columnas P y Q). Sin abreviatura → `SIN-ABREV`. El orden de las fichas lo da `_o` (al crear = fecha; al importar = fila del Excel) y si falta, el `_id` (`recOrder`). En el Excel exportado la columna A conserva su fórmula.
 - **Fotos:** no volver a agregar fotos en la app sin consultar. La columna de fotos (tipo `fot` en `schema.js`) no se muestra en el formulario y se exporta vacía.
-- **Plantillas:** al copiar una ficha se copian todos los campos excepto `_id`, el ID escrito por el usuario (`A`), campamento y la columna de fotos.
+- **Plantillas:** al copiar una ficha se copian todos los campos excepto `_id`, `_o`, `A`, campamento y la columna de fotos.
 - Interfaz pensada para celular, uso a una mano y al sol: botones de 44 px como mínimo, texto de 16 px o más.
 
 ## Identidad visual

@@ -12,7 +12,30 @@ export const EXCLUIDOS = ['ACUALIT 2', 'AQUANATURISA S.A.S.']
 export const withAdmin=(n,c)=>(ADMIN[n]&&c&&c.D!==ADMIN[n]?{...c,D:ADMIN[n]}:c);
 // Código de la ficha que ve el usuario (campo A, lo escribe él). Las fichas creadas antes de este cambio
 // no tienen A: muestran su código automático (_id). El _id sigue existiendo, oculto, para sincronizar.
-export const recCode=(r)=>(r.A===undefined||r.A===null?r._id:String(r.A));
+// ---------- ID de cada ficha (desde capex-v0.8.0-beta) ----------
+// [Abreviatura del campamento]-[Área]-[Correlativo de 2 dígitos], p. ej. BF-DOR-05. Se genera solo,
+// igual que la fórmula de la columna A del Excel: el número es el orden de la ficha dentro de su
+// campamento y área (empieza en 01). Abreviaturas = hoja Listas (columnas P y Q) de la plantilla.
+// Si el campamento no tiene abreviatura sale "SIN-ABREV". El _id interno no cambia nunca.
+export const ABREV = {"CAMARON": "CA", "INDUCAM": "IN", "MARCHENA": "MH", "ACUALIT": "AL", "ACUALIT 2": "AL2", "BIOREY": "BR", "CAMINO REAL": "CR", "COAQUE": "CO", "FINCACUA": "FI", "GRANMAR": "GR", "JUANANU": "JU", "NORTEMATEX OFICINA": "NX", "BIOFINA": "BF", "BIOSUPER": "BS", "ESTEROMAR": "ES", "GOLFOMAR": "GO", "KAMACLUSA": "KA", "LARVIQUEST 1": "LQ1", "LARVIQUEST 2": "LQ2", "LARVIQUEST 3": "LQ3", "LARVIQUEST 4": "LQ4", "MARGOLFO": "MG", "MARICULTURA": "MA", "RIO NILO S.A.": "RN", "EMBARCACIONES": "EMB", "JOSEFINA": "JO", "LANCONOR": "LA", "NATURISA": "NA", "PESJOYA": "PE", "TALLER 701": "TA701", "TALLER 702": "TA702", "BONANZA": "BO", "LOS GELICES": "GE", "ROBLEMAR": "RO"}
+// Orden de las fichas: _o (orden asignado al crear o importar) y, si no lo tiene, el _id
+const ordKey = (r) => (r._o != null ? 'A' + String(r._o).padStart(15, '0') : 'B' + r._id)
+export const recOrder = (a, b) => { const x = ordKey(a), y = ordKey(b); return x < y ? -1 : x > y ? 1 : 0 }
+let CODES = new Map()
+let CODES_FOR = null
+export function refreshCodes(D) {
+  if (!D || D === CODES_FOR) return
+  const m = new Map()
+  for (const k of ['DOR', 'COC', 'BOD', 'TAL', 'SSH', 'AGU', 'ANE']) {
+    const cnt = {}
+    for (const r of [...(D.recs[k] || [])].sort(recOrder)) {
+      cnt[r.B] = (cnt[r.B] || 0) + 1
+      m.set(r._id, `${ABREV[r.B] || 'SIN-ABREV'}-${k}-${String(cnt[r.B]).padStart(2, '0')}`)
+    }
+  }
+  CODES = m; CODES_FOR = D
+}
+export const recCode = (r) => CODES.get(r._id) || r._id;
 export const recName=(r)=>recCode(r).trim()||"Sin código";
 export const P={m2Cama:4,altDorm:2.3,m2Trab:2,altLocal:3,umbralCom:50,m2Com:1.2,trabLlave:50,ltsP:150,ltsD:50,distSSHH:75};
 export const tail=(f,o,n,d,c)=>[["#","Registro e inversión CAPEX"],[f,"Fotos (códigos)","fot"],[o,"Observaciones","ta"],[n,"Necesidad CAPEX","LstNecesidad"],[d,"Descripción de la inversión propuesta","ta"],[c,"Costo estimado USD","n"]];

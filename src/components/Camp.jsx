@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SH, costCol, recName } from '../lib/schema.js'
+import { SH, costCol, recName, recOrder } from '../lib/schema.js'
 import { calc, resumen, status, recLabel, reasons, N0 } from '../lib/calc.js'
 import { planosDe } from '../lib/planos.js'
 import { CampTabs } from './PlanosView.jsx'
@@ -46,7 +46,7 @@ export default function Camp({ D, camp, go, addRecord }) {
         </div>
       </div>
       {SH.map((s) => {
-        const rs = D.recs[s.k].filter((r) => r.B === camp)
+        const rs = D.recs[s.k].filter((r) => r.B === camp).sort(recOrder)
         return (
           <div className="card" key={s.k}>
             <div className="sec">
