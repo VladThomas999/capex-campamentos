@@ -335,9 +335,15 @@ export default function App() {
       <header>
         {v.v !== 'inicio' ? <button className="hb" aria-label="Volver" onClick={back}>←</button> : <span className="brand"><img src="/logo-mark.png" alt="Logo Recolección de datos" /></span>}
         <h1>Levantamiento CAPEX<small>{!session && v.v === 'inicio' ? 'Sin cuenta: no se sube a la nube' : sub}</small></h1>
-        {session && <button className={'sb ' + sl.cls} title={sl.txt} aria-label={'Sincronización: ' + sl.txt} onClick={() => { cleanup(); go({ v: 'importar' }) }}>{sl.cls === 'ok' ? '✓' : sl.cls === 'run' ? '↻' : cloud.pending ? cloud.pending : '!'}</button>}
         {v.v !== 'tabla' && <button className="hb" aria-label="Ver tabla" title="Ver tabla" onClick={() => { cleanup(); go({ v: 'tabla' }) }}><span className="l">Ver tabla</span><span className="s">Tabla</span></button>}
-        {v.v !== 'importar' && v.v !== 'exportar' && <button className="hb" aria-label="Importar datos" title="Importar datos" onClick={() => { cleanup(); go({ v: 'importar' }) }}><span className="l">Importar datos</span><span className="s">Importar</span></button>}
+        {v.v !== 'importar' && v.v !== 'exportar' && (
+          <button className="hb ic" aria-label={'Importar datos' + (session ? ' · ' + sl.txt : '')} title={'Importar datos' + (session ? ' · ' + sl.txt : '')} onClick={() => { cleanup(); go({ v: 'importar' }) }}>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M7.5 13h7" /><path d="m11.5 10 3 3-3 3" />
+            </svg>
+            {session && (sl.cls === 'warn' || sl.cls === 'bad') && <i className={'dot ' + sl.cls} aria-hidden="true">{cloud.pending || ''}</i>}
+          </button>
+        )}
         {!session && <button className="hb in" aria-label="Iniciar sesión" title="Iniciar sesión" onClick={() => setAskLogin(true)}><span className="l">Iniciar sesión</span><span className="s">Entrar</span></button>}
         {session && <button className="hb out" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout}><span className="l">Cerrar sesión</span><span className="s">Salir</span></button>}
       </header>
