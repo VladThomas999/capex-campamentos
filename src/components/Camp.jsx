@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { SH, costCol, recName } from '../lib/schema.js'
 import { calc, resumen, status, recLabel, reasons, N0 } from '../lib/calc.js'
+import { planosDe } from '../lib/planos.js'
+import { CampTabs } from './PlanosView.jsx'
 
 function Kpi({ t, v, bad }) {
   return (
@@ -16,9 +18,11 @@ export default function Camp({ D, camp, go, addRecord }) {
   if (!dg) return <p className="m">Campamento no encontrado.</p>
   const o = resumen(camp, D)
   const cd = calc('DG', dg, D.camps)
+  const nPl = planosDe(camp).length
   return (
     <>
       <h2>{camp}</h2>
+      <CampTabs camp={camp} tab="resumen" go={go} n={nPl} />
       <p className="m">Encargado: {dg.B}{dg.D ? ' · Adm.: ' + dg.D : ''}</p>
       <div className="card">
         <div className="sec">
@@ -26,7 +30,10 @@ export default function Camp({ D, camp, go, addRecord }) {
             <b>Datos generales</b>
             <small className="mut">{dg.C ? `Pernocta: ${dg.C} · ${N0(cd.Q)} personas (${N0(cd.O)} H / ${N0(cd.P)} M)` : 'Empieza aquí: población y comensales'}</small>
           </div>
-          <button className="btn sm" onClick={() => go({ v: 'datos', camp })}>{dg.C ? 'Editar' : 'Llenar'}</button>
+          <div className="dg-acts">
+            {nPl > 0 && <button className="btn sm ghost" onClick={() => go({ v: 'planos', camp })}>Ver planos ({nPl})</button>}
+            <button className="btn sm" onClick={() => go({ v: 'datos', camp })}>{dg.C ? 'Editar' : 'Llenar'}</button>
+          </div>
         </div>
         {dg.C === 'No' && <p className="note">Marcado sin campamento con pernocta: no hace falta levantar el resto.</p>}
         <div className="gap">

@@ -6,6 +6,7 @@ import Camp from './components/Camp.jsx'
 import FormView from './components/FormView.jsx'
 import ExportView from './components/ExportView.jsx'
 import TableView from './components/TableView.jsx'
+import PlanosView from './components/PlanosView.jsx'
 import Picker from './components/Picker.jsx'
 import { Confirm, Ask } from './components/Dialogs.jsx'
 import Login from './components/Login.jsx'
@@ -308,6 +309,9 @@ export default function App() {
   } else if (v.v === 'campamento') {
     sub = v.camp
     body = <Camp D={D} camp={v.camp} go={go} addRecord={addRecord} />
+  } else if (v.v === 'planos') {
+    sub = v.camp + ' · Planos'
+    body = <PlanosView D={D} camp={v.camp} go={go} />
   } else if (v.v === 'datos') {
     sub = v.camp + ' · Datos generales'
     body = <FormView key={'DG-' + v.camp} D={D} k="DG" r={D.camps[v.camp]} id={v.camp} update={updateRec} toast={toast} onDone={back} setDialog={setDialog} />
@@ -337,7 +341,7 @@ export default function App() {
         {!session && <button className="hb in" aria-label="Iniciar sesión" title="Iniciar sesión" onClick={() => setAskLogin(true)}><span className="l">Iniciar sesión</span><span className="s">Entrar</span></button>}
         {session && <button className="hb out" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout}><span className="l">Cerrar sesión</span><span className="s">Salir</span></button>}
       </header>
-      <main className={v.v === 'tabla' ? 'wide' : ''}>{body}</main>
+      <main className={v.v === 'tabla' ? 'wide' : v.v === 'planos' ? 'mid' : ''}>{body}</main>
       {toastMsg && <div className="toast" role="status">{toastMsg}</div>}
       {dialog && dialog.type === 'pick' && <Picker D={D} {...dialog} onClose={() => setDialog(null)} />}
       {dialog && dialog.type === 'confirm' && <Confirm {...dialog} onClose={() => setDialog(null)} />}

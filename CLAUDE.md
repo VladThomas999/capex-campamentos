@@ -40,6 +40,7 @@ PWA "Recolección de datos – Levantamiento CAPEX" para que los encargados SISO
 | `src/lib/files.js` | Compartir/descargar archivos, formatos de fecha y tamaño |
 | `src/App.jsx` | Estado, navegación, crear/copiar/duplicar/eliminar fichas |
 | `src/components/` | Pantallas: Home, Camp, FormView, Picker, TableView ("Ver tabla": hojas del Excel en solo lectura + descargar Excel de todos los campamentos), ExportView ("Importar datos": sincronización, importar/unir .json o .zip, respaldo .zip), InstallHint, Dialogs |
+| `src/lib/planos.js` + `src/components/PlanosView.jsx` | Pestaña **Planos** del campamento (junto a Resumen): miniaturas que se amplían, cuadro de áreas con suma por bloque y total, y personas/aforo/Art. 35 tomados de la ficha de Dormitorios asociada (`ficha` = `_id`). Imágenes en `public/planos/<CAMPAMENTO>/` (`nombre.jpg` ~3600 px y `nombre_min.jpg` ~900 px). Hoy solo BIOREY (3 planos). |
 | `src/styles.css` | Estilos |
 
 ## Reglas que no se deben romper

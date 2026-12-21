@@ -125,6 +125,7 @@ header h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 
 /* ---------- Ver tabla (solo lectura) ---------- */
 main.wide { max-width: 1400px }
+main.mid { max-width: 1100px }
 .tv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px }
 .btn.dl { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px }
 .btn.dl span { font-size: 20px; line-height: 1 }
@@ -153,3 +154,36 @@ table.xl td.good { color: #1b7a3d; font-weight: 600 }
 table.xl tbody tr:nth-child(even) td:not(.calc) { background: light-dark(#f7fafd, #0f1f2c) }
 table.xl tbody tr:nth-child(even) td:first-child { background: light-dark(#f7fafd, #0f1f2c) }
 table.xl td.empty { white-space: normal; color: var(--mut); text-align: center; padding: 24px }
+
+/* ---------- Pestañas del campamento y planos ---------- */
+.ctabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin: 6px 0 10px }
+.ctabs button { flex: 1; max-width: 220px; min-height: 46px; border: 0; background: none; color: var(--mut); font: 700 16px system-ui; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; border-radius: 10px 10px 0 0 }
+.ctabs button.on { color: var(--pri2); border-bottom-color: var(--acc); background: var(--card) }
+.dg-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end }
+.pl-kpi { margin: 4px 0 12px }
+.pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 6px 0 14px }
+.pl-card { position: relative; display: flex; flex-direction: column; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); color: var(--ink); text-align: left; cursor: zoom-in; font: inherit; transition: transform .15s, box-shadow .15s }
+.pl-card:hover, .pl-card:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15, 68, 112, .18) }
+.pl-card img { width: 100%; aspect-ratio: 1.414; object-fit: cover; background: #fff; border-bottom: 1px solid var(--line) }
+.pl-zoom { position: absolute; top: 10px; right: 10px; background: rgba(15, 68, 112, .88); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px }
+.pl-info { display: block; padding: 10px 12px 12px }
+.pl-info b { display: block; font-size: 16px }
+.pl-info small { display: block; color: var(--mut); font-size: 14px }
+.pl-area { display: inline-block; margin-top: 6px; background: var(--calc); color: var(--pri2); font-weight: 700; padding: 2px 10px; border-radius: 8px }
+.pl-alert { padding-left: 14px } .pl-alert ul { margin: 6px 0 0; padding-left: 20px }
+.pl-tab { max-height: none }
+table.xl tr.pl-blq td { background: var(--pri) !important; color: #fff; font-weight: 700; position: static }
+table.xl tr.pl-blq td small { opacity: .8; font-weight: 400 }
+table.xl tr.pl-sub td { color: var(--mut) } table.xl tr td.bad { color: var(--red) } table.xl tr td.good { color: #1b7a3d } table.xl tr.pl-sub td:nth-child(2) { padding-left: 24px }
+table.xl tr.pl-sum td { background: var(--calc) !important; font-weight: 700 }
+table.xl tr.pl-tot td { background: var(--acc) !important; color: var(--acc-ink); font-weight: 800; font-size: 16px }
+/* Visor ampliado */
+.lb { position: fixed; inset: 0; z-index: 50; background: #051421; display: flex; flex-direction: column; color: #fff }
+.lb-bar { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: #0a2236; border-bottom: 2px solid var(--acc) }
+.lb-t { flex: 1; min-width: 0 } .lb-t b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .lb-t small { opacity: .75 }
+.lb-b { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .14); color: #fff; font: 700 18px system-ui; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none }
+.lb-b:disabled { opacity: .35 } .lb-b.x { background: rgba(198, 40, 40, .9) }
+.lb-img { flex: 1; overflow: auto; display: flex; align-items: safe center; justify-content: safe center; padding: 10px; touch-action: pan-x pan-y pinch-zoom }
+.lb-img img { flex: none; max-width: none; height: auto; background: #fff; border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); cursor: zoom-in; margin: auto }
+.lb-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #0a2236 }
+.lb-nav .lb-b { font-size: 16px }
