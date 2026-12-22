@@ -32,7 +32,7 @@ export function calc(k, r, camps) {
       o.N = o.I === '' ? '' : Math.floor(o.I / P.m2Cama)
       o.O = o.N === '' || num(r.M) == null ? '' : Math.max(0, num(r.M) - o.N)
       o.P = num(r.H) == null ? '' : sn(num(r.H) >= P.altDorm)
-      o.AB = N0(o.O) > 0 || o.P === 'No' || r.Q === 'Sí' || r.R === 'No' || r.D === 'Mixto' || r.U === 'No' ? 'No cumple' : 'Cumple'
+      o.AB = N0(o.O) > 0 || o.P === 'No' || r.Q === 'Sí' || r.R === 'No' || r.D === 'Mixto' ? 'No cumple' : 'Cumple'
       return o
     }
     case 'COC': {
@@ -112,7 +112,7 @@ export function reasons(k, r, camps) {
       si('Q', 'Sí', 'Literas de más de 2 niveles')
       si('R', 'No', 'Separación entre literas menor a 1,5 m')
       si('D', 'Mixto', 'Dormitorio de uso mixto (hombres y mujeres juntos)')
-      si('U', 'No', 'Paredes no son lisas ni lavables')
+      // Paredes lisas y lavables: se registra como dato, pero no define si el cuarto cumple (decisión dic 2026)
       break
     case 'COC':
       if (o.W === 'No') out.push(`Comedor de ${dec(o.R)} m² para ${o.T} comensales: se necesitan ${dec(o.V)} m² (${dec(P.m2Com)} m² por persona)`)
