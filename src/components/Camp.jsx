@@ -14,6 +14,13 @@ function Kpi({ t, v, bad }) {
 
 export default function Camp({ D, camp, go, addRecord }) {
   const [open, setOpen] = useState({}) // fichas con el motivo desplegado
+  // Hojas desplegadas (se recuerda en el equipo; por defecto todas cerradas para llegar rápido a cada hoja)
+  const [abiertas, setAbiertas] = useState(() => { try { return JSON.parse(localStorage.getItem('capex_hojas_abiertas') || '{}') } catch { return {} } })
+  const toggleHoja = (k) => setAbiertas((a) => {
+    const n = { ...a, [k]: !a[k] }
+    try { localStorage.setItem('capex_hojas_abiertas', JSON.stringify(n)) } catch { /* sin almacenamiento */ }
+    return n
+  })
   const dg = D.camps[camp]
   if (!dg) return <p className="m">Campamento no encontrado.</p>
   const o = resumen(camp, D)
@@ -47,13 +54,19 @@ export default function Camp({ D, camp, go, addRecord }) {
       </div>
       {SH.map((s) => {
         const rs = D.recs[s.k].filter((r) => r.B === camp).sort(recOrder)
+        const ab = !!abiertas[s.k]
+        const malos = rs.filter((r) => status(s.k, r, D.camps)[0] === 't-r').length
         return (
-          <div className="card" key={s.k}>
+          <div className={'card hoja' + (ab ? ' abierta' : '')} key={s.k}>
             <div className="sec">
-              <b>{s.n} <span className="mut n">({rs.length})</span></b>
-              <button className="btn sm acc" onClick={() => addRecord(s.k, camp)}>+ Agregar</button>
+              <button className="sec-t" aria-expanded={ab} onClick={() => toggleHoja(s.k)} disabled={!rs.length}>
+                <span className="flecha" aria-hidden="true">{rs.length ? '▸' : '·'}</span>
+                <b>{s.n} <span className="mut n">({rs.length})</span></b>
+                {malos > 0 && <span className="tag t-r mini">{malos} {s.k === 'DOR' ? (malos > 1 ? 'no cumplen' : 'no cumple') : (malos > 1 ? 'con alerta' : 'con alerta')}</span>}
+              </button>
+              <button className="btn sm acc" onClick={() => { if (!ab) toggleHoja(s.k); addRecord(s.k, camp) }}>+ Agregar</button>
             </div>
-            {rs.map((r) => {
+            {ab && rs.map((r) => {
               const [cl, tx] = status(s.k, r, D.camps)
               const l = recLabel(s.k, r)
               const cost = N0(r[costCol(s.k)])

@@ -195,3 +195,10 @@ table.xl tr.pl-tot td { background: var(--acc) !important; color: var(--acc-ink)
 .hb.ic .dot.bad { background: var(--red) } .hb.ic .dot.run { background: var(--acc) }
 
 .calc.idv { font-weight: 800; letter-spacing: .5px; color: var(--pri2) }
+
+/* Hojas del campamento que se abren y cierran con la flecha */
+.sec-t { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer }
+.sec-t:disabled { cursor: default }
+.sec-t .flecha { display: inline-block; width: 18px; font-size: 18px; color: var(--pri2); transition: transform .15s }
+.hoja.abierta .sec-t .flecha { transform: rotate(90deg) }
+.tag.mini { font-size: 13px; padding: 2px 8px; margin: 0 }
