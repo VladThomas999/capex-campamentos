@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { DG, SHK, LS, BADV, ADMIN, recCode, recName } from '../lib/schema.js'
-import { calc } from '../lib/calc.js'
+import { DG, SHK, LS, BADV, ADMIN, P, recCode, recName } from '../lib/schema.js'
+import { calc, num } from '../lib/calc.js'
 
 const RED = ['No', 'No cumple', 'Crítico']
 const GREEN = ['Sí', 'Cumple', 'Sin observaciones']
@@ -101,6 +101,20 @@ export default function FormView({ D, k, r, id, update, toast, onDone, onCopy, o
         )
     } else if (t === 'n') {
       input = <input id={fid} type="text" inputMode="decimal" autoComplete="off" value={v} onChange={(e) => set(c, e.target.value.replace(/[^0-9.,-]/g, ''))} />
+      if (k === 'DOR' && c === 'SEP') {
+        // Separación entre literas: se compara al momento con el mínimo del Art. 35
+        const m = num(v)
+        input = (
+          <>
+            {input}
+            <div className="gpsinfo">
+              {m != null
+                ? <span className={m < P.sepLit ? 'warn' : 'okm'}>{m < P.sepLit ? `✘ No cumple: mínimo ${String(P.sepLit).replace('.', ',')} m` : `✔ Cumple (mínimo ${String(P.sepLit).replace('.', ',')} m)`}</span>
+                : <span className="mut">{r.R && r.R !== '' ? `Dato anterior: ${r.R}. Escribe la medida en metros.` : 'Escribe la distancia en metros. Déjalo vacío si no hay literas.'}</span>}
+            </div>
+          </>
+        )
+      }
     } else if (t === 'd') {
       input = <input id={fid} type="date" value={v} onChange={(e) => set(c, e.target.value)} />
     } else if (t === 'ta') {

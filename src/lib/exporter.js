@@ -75,7 +75,7 @@ export async function buildXlsx(D, scope) {
       const R = i + 4
       const o = calc(k, r, D.camps)
       cols.forEach(([c, , t, L]) => {
-        const v = t === 'id' ? recCode(r) : r[c]
+        const v = t === 'id' ? recCode(r) : c === 'SEP' && num(r.SEP) == null ? r.R : r[c] // separación: medida, o Sí/No de fichas antiguas
         const w = t === 'id' ? { f: String(v) } : cellVal(t, v, o[c]) // ID: se conserva la fórmula del Excel con su valor
         if (w) W[L + R] = w
       })

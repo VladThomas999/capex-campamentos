@@ -202,3 +202,4 @@ table.xl tr.pl-tot td { background: var(--acc) !important; color: var(--acc-ink)
 .sec-t .flecha { display: inline-block; width: 18px; font-size: 18px; color: var(--pri2); transition: transform .15s }
 .hoja.abierta .sec-t .flecha { transform: rotate(90deg) }
 .tag.mini { font-size: 13px; padding: 2px 8px; margin: 0 }
+.gpsinfo .okm { color: #1b7a3d; font-weight: 700 }

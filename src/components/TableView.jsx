@@ -97,7 +97,7 @@ export default function TableView({ D, toast }) {
               return (
                 <tr key={r._id || r.A || i}>
                   {cols.map(([c, , t]) => {
-                    const raw = t === 'id' ? recCode(r) : t === 'c' ? o[c] : r[c]
+                    const raw = t === 'id' ? recCode(r) : t === 'c' ? o[c] : c === 'SEP' && (r.SEP === '' || r.SEP == null) ? r.R : r[c]
                     const txt = show(t, raw)
                     const cl = [t === 'c' ? 'calc' : '', MALO.includes(txt) ? 'bad' : BUENO.includes(txt) ? 'good' : '', t === 'n' || typeof raw === 'number' ? 'num' : ''].filter(Boolean).join(' ')
                     return <td key={c} className={cl}>{txt}</td>

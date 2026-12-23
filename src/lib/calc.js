@@ -13,6 +13,9 @@ const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100)
 const sn = (b) => (b ? 'Sí' : 'No')
 const area = (a, b) => (num(a) != null && num(b) != null ? r2(num(a) * num(b)) : '')
 
+// Separación entre literas: se usa la medida en metros (SEP); si no hay medida, la respuesta antigua Sí/No (R)
+export const sepMal = (r) => (num(r.SEP) != null ? num(r.SEP) < P.sepLit : r.R === 'No')
+
 export function calc(k, r, camps) {
   const o = {}
   const dg = (camps && camps[r.B]) || {}
@@ -32,7 +35,7 @@ export function calc(k, r, camps) {
       o.N = o.I === '' ? '' : Math.floor(o.I / P.m2Cama)
       o.O = o.N === '' || num(r.M) == null ? '' : Math.max(0, num(r.M) - o.N)
       o.P = num(r.H) == null ? '' : sn(num(r.H) >= P.altDorm)
-      o.AB = N0(o.O) > 0 || o.P === 'No' || r.Q === 'Sí' || r.R === 'No' || r.D === 'Mixto' ? 'No cumple' : 'Cumple'
+      o.AB = N0(o.O) > 0 || o.P === 'No' || r.Q === 'Sí' || sepMal(r) || r.D === 'Mixto' ? 'No cumple' : 'Cumple'
       return o
     }
     case 'COC': {
@@ -110,7 +113,7 @@ export function reasons(k, r, camps) {
       if (N0(o.O) > 0) out.push(`Duermen ${num(r.M)} personas y el área (${dec(o.I)} m²) alcanza para ${o.N}: ${o.O === 1 ? 'falta 1 plaza' : `faltan ${o.O} plazas`} (${P.m2Cama} m² por persona)`)
       if (o.P === 'No') out.push(`Altura ${dec(num(r.H))} m, menor al mínimo de ${dec(P.altDorm)} m`)
       si('Q', 'Sí', 'Literas de más de 2 niveles')
-      si('R', 'No', 'Separación entre literas menor a 1,5 m')
+      if (sepMal(r)) out.push(num(r.SEP) != null ? `Separación entre literas ${dec(num(r.SEP))} m, menor al mínimo de ${dec(P.sepLit)} m` : 'Separación entre literas menor a 1,5 m')
       si('D', 'Mixto', 'Dormitorio de uso mixto (hombres y mujeres juntos)')
       // Paredes lisas y lavables: se registra como dato, pero no define si el cuarto cumple (decisión dic 2026)
       break

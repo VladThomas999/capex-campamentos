@@ -37,7 +37,7 @@ export function refreshCodes(D) {
 }
 export const recCode = (r) => CODES.get(r._id) || r._id;
 export const recName=(r)=>recCode(r).trim()||"Sin código";
-export const P={m2Cama:4,altDorm:2.3,m2Trab:2,altLocal:3,umbralCom:50,m2Com:1.2,trabLlave:50,ltsP:150,ltsD:50,distSSHH:75};
+export const P={m2Cama:4,altDorm:2.3,sepLit:1.5,m2Trab:2,altLocal:3,umbralCom:50,m2Com:1.2,trabLlave:50,ltsP:150,ltsD:50,distSSHH:75};
 export const tail=(f,o,n,d,c)=>[["#","Registro e inversión CAPEX"],[f,"Fotos (códigos)","fot"],[o,"Observaciones","ta"],[n,"Necesidad CAPEX","LstNecesidad"],[d,"Descripción de la inversión propuesta","ta"],[c,"Costo estimado USD","n"]];
 export const DG={n:"Datos generales",d:"Una fila por campamento. Población: contar a todos los que usan las instalaciones (propios y contratistas). Si un centro no tiene campamento, marcar \"No\" en la columna C y dejar el resto en blanco.",cols:[
 ["#","Identificación"],["A","Campamento","ro"],["B","Encargado SISO","ro"],["C","¿Tiene campamento con pernocta?","LstSiNo"],["D","Administrador del campamento","t"],["E","Fecha de levantamiento","d"],["F","Zona / ubicación","t"],["G","Coordenadas (GPS)","gps"],["H","Energía","LstEnergia"],["I","Distancia a la población más cercana (km)","n"],
@@ -89,7 +89,7 @@ export const costCol = (k) => SHK[k].allCols[SHK[k].allCols.length - 1][0]
 // en celulares y en la nube siguen sirviendo. Los campos que la plantilla ya no tiene quedan guardados
 // en la ficha pero no se muestran ni se exportan. "PER" es el campo nuevo Personal (columna D de Dormitorios).
 export const XL = {"DG":{"A":"A","C":"B","D":"C","E":"D","F":"E","G":"F","H":"G","I":"H","J":"I","K":"J","L":"K","M":"L","N":"M","O":"N","P":"O","Q":"P","R":"Q","S":"R","T":"S","U":"T","V":"U","W":"V"},
-  "DOR":{"A":"A","B":"B","C":"C","D":"E","E":"F","F":"G","G":"H","H":"I","I":"J","J":"K","K":"L","L":"M","M":"N","N":"O","O":"P","P":"Q","Q":"R","R":"S","S":"T","U":"U","W":"V","X":"W","AB":"X","AD":"Y","AE":"Z","PER":"D"},
+  "DOR":{"A":"A","B":"B","C":"C","D":"E","E":"F","F":"G","G":"H","H":"I","I":"J","J":"K","K":"L","L":"M","M":"N","N":"O","O":"P","P":"Q","Q":"R","SEP":"S","S":"T","U":"U","W":"V","X":"W","AB":"X","AD":"Y","AE":"Z","PER":"D"},
   "COC":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","H":"H","I":"I","J":"J","K":"K","L":"L","M":"M","N":"N","O":"O","P":"P","Q":"Q","R":"R","S":"S","T":"T","U":"U","V":"V","W":"W","X":"X","Y":"Y","Z":"Z","AB":"AA","AC":"AB"},
   "BOD":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","H":"H","I":"I","J":"J","K":"K","L":"L","M":"M","N":"N","P":"O","Q":"P","R":"Q","S":"R","T":"S","U":"T","V":"U","W":"V","X":"W","Y":"X","Z":"Y","AA":"Z","AB":"AA","AC":"AB","AE":"AC","AF":"AD"},
   "TAL":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","H":"H","I":"I","J":"J","K":"K","L":"L","M":"M","N":"N","O":"O","P":"P","Q":"Q","R":"R","T":"S","U":"T","X":"U","Y":"V","AA":"W","AB":"X"},
@@ -98,7 +98,11 @@ export const XL = {"DG":{"A":"A","C":"B","D":"C","E":"D","F":"E","G":"F","H":"G"
   "ANE":{"A":"A","B":"B","C":"C","D":"D","E":"E","F":"F","G":"G","I":"H","K":"I","L":"J","Q":"K","S":"L","T":"M","V":"N","W":"O"}}
 ;[['DG', DG], ...SH.map((x) => [x.k, x])].forEach(([k, S]) => {
   S.allCols = S.cols.slice()
-  if (k === 'DOR') S.allCols.splice(S.allCols.findIndex((c) => c[0] === 'C') + 1, 0, ['PER', 'Personal', 't'])
+  if (k === 'DOR') {
+    S.allCols.splice(S.allCols.findIndex((c) => c[0] === 'C') + 1, 0, ['PER', 'Personal', 't'])
+    // Desde capex-v0.8.5: la separación entre literas se mide en metros (SEP). R (Sí/No) queda para fichas antiguas.
+    S.allCols.splice(S.allCols.findIndex((c) => c[0] === 'R') + 1, 0, ['SEP', 'Separación entre literas (m) – mín. 1,5 m', 'n'])
+  }
   const vis = []
   S.allCols.forEach((c) => {
     if (c[0] === '#') vis.push(c)
